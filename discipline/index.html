@@ -42,7 +42,8 @@
   .hero-row{display:flex;gap:14px;align-items:flex-start;position:relative;z-index:1}
   .lvl{flex:1;min-width:0}
   .name{font-weight:800;font-size:15px;color:var(--cream);display:flex;align-items:center;gap:6px}
-  .name button{opacity:.5;font-size:12px}
+  .name button{opacity:.5;font-size:12px;padding:4px}
+  #playerName[contenteditable=true]{outline:1px solid var(--ember);border-radius:4px;padding:0 4px}
   .lvlnum{display:flex;align-items:flex-end;gap:6px;line-height:.8;margin:6px 0 10px}
   .lvlnum span{font-family:var(--mono);font-size:13px;color:var(--mute);font-weight:700;padding-bottom:6px}
   .lvlnum b{font-size:72px;font-weight:900;letter-spacing:-.05em;
@@ -317,7 +318,7 @@
   }
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
-  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 
   function rollover(){
     const t = todayStr();
@@ -720,10 +721,21 @@
     openSheet(id);
   });
   $('#renameBtn').addEventListener('click', () => {
-    const n = prompt('Your name', S.name); if (n && n.trim()){ S.name = n.trim().slice(0,20); save(); renderHero(); }
+    const el = $('#playerName');
+    el.contentEditable = 'true'; el.focus();
+    document.getSelection().selectAllChildren(el);
   });
-  $('#resetBtn').addEventListener('click', () => {
-    if (confirm('Wipe all XP, streaks and levels?')){ S = fresh(); save(); render(); }
+  $('#playerName').addEventListener('keydown', e => { if (e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
+  $('#playerName').addEventListener('blur', e => {
+    e.target.contentEditable = 'false';
+    const n = e.target.textContent.trim().slice(0,20);
+    if (n) { S.name = n; save(); } renderHero();
+  });
+  let resetArmed = null;
+  $('#resetBtn').addEventListener('click', e => {
+    if (resetArmed){ clearTimeout(resetArmed); resetArmed = null; S = fresh(); save(); render(); e.target.textContent = 'reset all'; toast('Wiped. Day 1 again.'); return; }
+    e.target.textContent = 'tap again to wipe everything';
+    resetArmed = setTimeout(() => { resetArmed = null; e.target.textContent = 'reset all'; }, 3000);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden){ const d = S.date; rollover(); if (d!==S.date) render(); } });
   setInterval(() => { const d = S.date; rollover(); if (d!==S.date) render(); }, 60000);
