@@ -47,6 +47,7 @@
     background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
   .card:last-child .shade{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
   .card .txt{position:absolute;left:22px;right:96px;bottom:26px}
+  .card .time{position:absolute;top:20px;right:22px;font-size:20px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.5)}
   .card h2{margin:0;font-size:clamp(26px,7.5vw,34px);line-height:1.02}
   .card p{margin:8px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.75)}
   .card .tag{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin-bottom:10px;color:rgba(255,255,255,.85)}
@@ -108,7 +109,7 @@
   .toast.show{transform:none;opacity:1;visibility:visible}
   .toast button{font-weight:800;text-decoration:underline}
 
-  @media (min-width:700px){ .card{height:44vh} .card .txt{left:6vw} .check{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
+  @media (min-width:700px){ .card{height:44vh} .card .txt{left:6vw} .check{right:6vw} .card .time{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -145,13 +146,13 @@
 <script>
 {
   const QUESTS = [
-    { id:'run', title:'Running', sub:'Just 10 minutes', img:'img/run.jpg', pos:'50% 60%', mode:'timer',
+    { id:'run', time:'6:00', title:'Running', sub:'Just 10 minutes', img:'img/run.jpg', pos:'50% 60%', mode:'timer',
       phases:[{label:'Run', s:600}], hint:'Shoes on. Out the door. You only owe ten minutes.' },
-    { id:'workout', title:'Workout', sub:'Just 10 push-ups', img:'img/workout-poster.jpg', video:'img/workout.mp4', pos:'50% 50%', mode:'counter', target:10,
+    { id:'workout', time:'7:00', title:'Workout', sub:'Just 10 push-ups', img:'img/workout-poster.jpg', video:'img/workout.mp4', pos:'50% 50%', mode:'counter', target:10,
       hint:'Tap anywhere on each rep.' },
-    { id:'contrast', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.jpg', pos:'50% 50%', mode:'choice',
+    { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.jpg', pos:'50% 50%', mode:'choice',
       hint:'Breathe out slowly. The cold only wins if you let it.' },
-    { id:'work', title:'Dedicated Work', sub:'25 min focus, then 5 min of silence', img:'img/work.jpg', pos:'50% 45%', mode:'timer',
+    { id:'work', time:'9:00', title:'Dedicated Work', sub:'25 min focus, then 5 min of silence', img:'img/work.jpg', pos:'50% 45%', mode:'timer',
       phases:[{label:'Focus', s:1500},{label:'Silence', s:300}], hint:'Phone face down. One task. No tabs.' },
   ];
 
@@ -199,6 +200,7 @@
         <div class="media">${q.video
           ? `<video class="vid" poster="${q.img}" autoplay muted loop playsinline disableremoteplayback aria-hidden="true"><source src="${q.video}" type="video/mp4"><source src="${q.video.replace('.mp4','.webm')}" type="video/webm"></video>`
           : `<div class="bg" style="background-image:url('${q.img}');background-position:${q.pos}"></div>`}<div class="shade"></div></div>
+        <div class="time wide">${q.time}</div>
         <div class="txt">
           ${k ? `<div class="tag">${flame}${k} day${k>1?'s':''}</div>` : ''}
           <h2 class="wide">${q.title}</h2><p>${q.sub}</p>
