@@ -40,6 +40,9 @@
     transition:opacity .35s;cursor:pointer}
   .card .media{position:absolute;inset:0}
     .card .bg{position:absolute;inset:0;background-size:cover}
+  .card{background:#000}
+  .card .vid{position:absolute;top:50%;left:66%;height:175%;width:auto;max-width:none;transform:translate(-50%,-54%);pointer-events:none}
+  .card.done .vid,.card.skipped .vid{filter:brightness(.55)}
   .card .shade{position:absolute;inset:0;
     background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
   .card:last-child .shade{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
@@ -144,7 +147,7 @@
   const QUESTS = [
     { id:'run', title:'Running', sub:'Just 10 minutes', img:'img/run.jpg', pos:'50% 60%', mode:'timer',
       phases:[{label:'Run', s:600}], hint:'Shoes on. Out the door. You only owe ten minutes.' },
-    { id:'workout', title:'Workout', sub:'Just 10 push-ups', img:'img/workout.jpg', pos:'50% 35%', mode:'counter', target:10,
+    { id:'workout', title:'Workout', sub:'Just 10 push-ups', img:'img/workout-poster.jpg', video:'img/workout.mp4', pos:'50% 50%', mode:'counter', target:10,
       hint:'Tap anywhere on each rep.' },
     { id:'contrast', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.jpg', pos:'50% 50%', mode:'choice',
       hint:'Breathe out slowly. The cold only wins if you let it.' },
@@ -193,7 +196,9 @@
     $('#list').innerHTML = items.map(q => {
       const s = st(q.id), k = qStreak(q.id);
       return `<div class="card ${s}" data-id="${q.id}" role="button" tabindex="0">
-        <div class="media"><div class="bg" style="background-image:url('${q.img}');background-position:${q.pos}"></div><div class="shade"></div></div>
+        <div class="media">${q.video
+          ? `<video class="vid" poster="${q.img}" autoplay muted loop playsinline disableremoteplayback aria-hidden="true"><source src="${q.video}" type="video/mp4"><source src="${q.video.replace('.mp4','.webm')}" type="video/webm"></video>`
+          : `<div class="bg" style="background-image:url('${q.img}');background-position:${q.pos}"></div>`}<div class="shade"></div></div>
         <div class="txt">
           ${k ? `<div class="tag">${flame}${k} day${k>1?'s':''}</div>` : ''}
           <h2 class="wide">${q.title}</h2><p>${q.sub}</p>
