@@ -146,13 +146,13 @@
 <script>
 {
   const QUESTS = [
-    { id:'run', time:'6:00', title:'Running', sub:'Just 10 minutes', img:'img/run.jpg', pos:'50% 60%', mode:'timer',
+    { id:'run', time:'6:00', title:'Running', sub:'Just 10 minutes', img:'img/run.webp', pos:'50% 60%', mode:'timer',
       phases:[{label:'Run', s:600}], hint:'Shoes on. Out the door. You only owe ten minutes.' },
-    { id:'workout', time:'7:00', title:'Workout', sub:'Just 10 push-ups', img:'img/workout-poster.jpg', video:'img/workout.mp4', pos:'50% 50%', mode:'counter', target:10,
+    { id:'workout', time:'7:00', title:'Workout', sub:'Just 10 push-ups', img:'img/workout-poster.webp', video:'img/workout.mp4', pos:'50% 50%', mode:'counter', target:10,
       hint:'Tap anywhere on each rep.' },
-    { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.jpg', pos:'50% 50%', mode:'choice',
+    { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.webp', pos:'50% 50%', mode:'choice',
       hint:'Breathe out slowly. The cold only wins if you let it.' },
-    { id:'work', time:'9:00', title:'Dedicated Work', sub:'25 min focus, then 5 min of silence', img:'img/work.jpg', pos:'50% 45%', mode:'timer',
+    { id:'work', time:'9:00', title:'Dedicated Work', sub:'25 min focus, then 5 min of silence', img:'img/work.webp', pos:'50% 45%', mode:'timer',
       phases:[{label:'Focus', s:1500},{label:'Silence', s:300}], hint:'Phone face down. One task. No tabs.' },
   ];
 
@@ -198,7 +198,7 @@
       const s = st(q.id), k = qStreak(q.id);
       return `<div class="card ${s}" data-id="${q.id}" role="button" tabindex="0">
         <div class="media">${q.video
-          ? `<video class="vid" poster="${q.img}" autoplay muted loop playsinline disableremoteplayback aria-hidden="true"><source src="${q.video}" type="video/mp4"><source src="${q.video.replace('.mp4','.webm')}" type="video/webm"></video>`
+          ? `<video class="vid" poster="${q.img}" autoplay muted loop playsinline disableremoteplayback aria-hidden="true"><source src="${q.video}" type="video/mp4"></video>`
           : `<div class="bg" style="background-image:url('${q.img}');background-position:${q.pos}"></div>`}<div class="shade"></div></div>
         <div class="time wide">${q.time}</div>
         <div class="txt">
