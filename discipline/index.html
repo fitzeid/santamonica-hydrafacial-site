@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-  :root{ --fade:110px; --font:"Archivo",system-ui,-apple-system,sans-serif; }
+  :root{ --font:"Archivo",system-ui,-apple-system,sans-serif; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
   html,body{margin:0;background:#000;color:#fff;font-family:var(--font)}
   body{min-height:100dvh;overflow-x:clip}
@@ -34,25 +34,21 @@
   nav button.on{color:#fff}
   nav button.on span{color:#888}
 
-  /* Cards: full bleed, no gaps, images crossfade into each other */
+  /* Cards: full bleed, no gaps, hard edges */
   .list{position:relative}
-  .card{position:relative;display:block;width:100%;height:clamp(330px,50vh,460px);text-align:left;overflow:hidden;
-    margin-top:calc(var(--fade) * -1);transition:opacity .35s;cursor:pointer}
-  .card:first-child{margin-top:0}
-  .card .media{position:absolute;inset:0;
-    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade));mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade))}
-  .card:first-child .media{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 60px);mask-image:linear-gradient(to bottom,transparent 0,#000 60px)}
-  .card .bg{position:absolute;inset:0;background-size:cover}
+  .card{position:relative;display:block;width:100%;height:clamp(260px,40vh,360px);text-align:left;overflow:hidden;
+    transition:opacity .35s;cursor:pointer}
+  .card .media{position:absolute;inset:0}
+    .card .bg{position:absolute;inset:0;background-size:cover}
   .card .shade{position:absolute;inset:0;
-    background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,transparent 0,rgba(0,0,0,.5) var(--fade),transparent 65%)}
-  .card:last-child .shade{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,#000 0,rgba(0,0,0,.5) 30%,transparent 65%)}
-  .card .txt{position:absolute;left:22px;right:96px;bottom:calc(var(--fade) + 18px)}
-  .card:last-child .txt,.card:last-child .check{bottom:30px}
+    background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
+  .card:last-child .shade{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
+  .card .txt{position:absolute;left:22px;right:96px;bottom:26px}
   .card h2{margin:0;font-size:clamp(26px,7.5vw,34px);line-height:1.02}
   .card p{margin:8px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.75)}
   .card .tag{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin-bottom:10px;color:rgba(255,255,255,.85)}
   .card .tag svg{width:11px;height:11px}
-  .check{position:absolute;right:22px;bottom:calc(var(--fade) + 18px);z-index:2;width:50px;height:50px;border:1.5px solid rgba(255,255,255,.85);
+  .check{position:absolute;right:22px;bottom:26px;z-index:2;width:50px;height:50px;border:1.5px solid rgba(255,255,255,.85);
     display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.15);transition:background .15s,transform .1s}
   .check:active{transform:scale(.92)}
   .check svg{width:22px;height:22px;opacity:.35}
@@ -109,7 +105,7 @@
   .toast.show{transform:none;opacity:1;visibility:visible}
   .toast button{font-weight:800;text-decoration:underline}
 
-  @media (min-width:700px){ :root{--fade:150px} .card{height:46vh} .card .txt{left:6vw} .check{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
+  @media (min-width:700px){ .card{height:44vh} .card .txt{left:6vw} .check{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
