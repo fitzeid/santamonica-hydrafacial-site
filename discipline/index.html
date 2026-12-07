@@ -109,11 +109,61 @@
   .toast.show{transform:none;opacity:1;visibility:visible}
   .toast button{font-weight:800;text-decoration:underline}
 
-  @media (min-width:700px){ .card{height:44vh} .card .txt{left:6vw} .check{right:6vw} .card .time{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
+  /* Bottom tab bar */
+  body{padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:#000;border-top:1px solid #1c1c1c;
+    padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar button{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    font-size:11px;font-weight:600;color:#555}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar button.on{color:#fff}
+  .page[hidden]{display:none}
+
+  /* Water page */
+  .wtop{display:flex;justify-content:space-between;align-items:flex-end}
+  .goal{font-size:13px;font-weight:600;color:#8a8a8a;border:1.5px solid #2a2a2a;padding:8px 12px}
+  .goal b{color:#fff}
+  .ringwrap{display:flex;justify-content:center;padding:26px 22px 8px}
+  .ring{position:relative;width:min(72vw,300px);aspect-ratio:1}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:10}
+  .ring .trk{stroke:#161616}
+  .ring .fill{stroke:#9fd6ff;transition:stroke-dashoffset .7s cubic-bezier(.2,.9,.2,1)}
+  .ring.full .fill{stroke:#fff}
+  .ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .ring .amt{font-size:clamp(52px,16vw,72px);line-height:1;font-stretch:125%;font-weight:800;font-variant-numeric:tabular-nums}
+  .ring .amt small{font-size:.4em;color:#666;margin-left:4px}
+  .ring .of{font-size:13px;color:#8a8a8a}
+  .adds{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px}
+  .add{height:104px;border:1.5px solid rgba(255,255,255,.22);display:flex;flex-direction:column;justify-content:space-between;
+    align-items:flex-start;padding:14px;text-align:left;transition:background .12s,transform .1s}
+  .add:active{background:#fff;color:#000;transform:scale(.97)}
+  .add svg{width:26px;height:26px}
+  .add b{display:block;font-size:20px;font-stretch:125%;font-weight:800;line-height:1}
+  .add span{display:block;font-size:12px;color:#8a8a8a;margin-top:4px}
+  .add:active span{color:#444}
+  .wrow{display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:13px;color:#8a8a8a}
+  .wrow button{color:#fff;font-weight:600;padding:8px 0}
+  .wrow button:disabled{color:#333}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:18px 22px 6px;height:120px}
+  .week div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .week i{display:block;width:100%;background:#1c1c1c;min-height:2px}
+  .week i.some{background:rgba(159,214,255,.4)}
+  .week i.hit{background:#9fd6ff}
+  .week .today span{color:#fff;font-weight:700}
+  .week span{font-size:11px;color:#555}
+  .log{list-style:none;margin:0;padding:12px 22px 10px}
+  .log li{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #161616;font-size:14px}
+  .log li span{color:#666;font-variant-numeric:tabular-nums}
+  .h3{font-size:12px;font-weight:600;color:#666;padding:22px 22px 0}
+  .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+
+  @media (min-width:700px){ .adds{grid-template-columns:repeat(4,1fr);padding:22px 6vw} .wrow,.week,.log,.h3{padding-left:6vw;padding-right:6vw} .ringwrap{padding-top:36px}  .card{height:44vh} .card .txt{left:6vw} .check{right:6vw} .card .time{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
 <body>
+<section class="page" id="pageToday">
 <header>
   <div>
     <div class="day wide" id="day">Day 1</div>
@@ -129,6 +179,34 @@
 </nav>
 <main class="list" id="list"></main>
 <footer><span>Resets at midnight</span><button id="reset">Reset</button></footer>
+</section>
+
+<section class="page" id="pageWater" hidden>
+  <header class="wtop">
+    <div>
+      <div class="day wide">Water</div>
+      <div class="sub" id="wSub"></div>
+    </div>
+    <button class="goal" id="goal" aria-label="Change daily goal">Goal <b id="goalV">2 L</b></button>
+  </header>
+  <div class="ringwrap">
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 300 300"><circle class="trk" cx="150" cy="150" r="140"/><circle class="fill" id="wFill" cx="150" cy="150" r="140"/></svg>
+      <div class="mid"><div class="amt" id="wAmt">0</div><div class="of" id="wOf"></div></div>
+    </div>
+  </div>
+  <div class="adds" id="adds"></div>
+  <div class="wrow"><span id="wCount"></span><button id="wUndo">Undo last</button></div>
+  <div class="h3">Last 7 days</div>
+  <div class="week" id="week"></div>
+  <div class="h3" id="logH">Today</div>
+  <ul class="log" id="log"></ul>
+</section>
+
+<nav class="tabbar" id="tabbar">
+  <button data-page="Today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17"/><path d="M8 12.5l3 3 5-6.5" stroke-linecap="square"/></svg>Today</button>
+  <button data-page="Water"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z"/></svg>Water</button>
+</nav>
 
 <div class="sheet" id="sheet" aria-hidden="true">
   <div class="bg" id="sbg"></div>
@@ -362,9 +440,70 @@
     e.target.textContent = 'Tap again to wipe all';
     armed = setTimeout(() => { armed = null; e.target.textContent = 'Reset'; }, 3000);
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && rollover()) render(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (rollover()) render(); if (S.page === 'Water') renderWater(); } });
   setInterval(() => { if (rollover()) render(); }, 60000);
+  /* ---- water ---- */
+  const DRINKS = [
+    { ml:100, name:'Sip', icon:'<path d="M12 4s5 5.6 5 9a5 5 0 0 1-10 0c0-3.4 5-9 5-9z"/>' },
+    { ml:250, name:'Glass', icon:'<path d="M6 3h12l-1.6 18H7.6z"/><path d="M6.8 10h10.4"/>' },
+    { ml:500, name:'Bottle', icon:'<path d="M10 2h4v3l2 2.5V22H8V7.5L10 5z"/><path d="M8 12h8"/>' },
+    { ml:1000, name:'Large bottle', icon:'<path d="M9.5 2h5v2.5L17.5 8v14h-11V8l3-3.5z"/><path d="M6.5 11h11M6.5 17h11"/>' },
+  ];
+  const GOALS = [1500,2000,2500,3000,3500,4000];
+  S.water ||= { goal:2000, days:{} };
+  const W = S.water;
+  const lit = ml => String(Math.round(ml/10)/100);
+  const fmtL = ml => ml >= 1000 ? lit(ml) + ' L' : ml + ' ml';
+  const dayList = d => W.days[d] || [];
+  const dayTotal = d => dayList(d).reduce((a,x) => a + x.ml, 0);
+  const RC = 2*Math.PI*140;
+  $('#wFill').style.strokeDasharray = RC;
+  $('#wFill').style.strokeDashoffset = RC;
+  $('#adds').innerHTML = DRINKS.map(d => `<button class="add" data-ml="${d.ml}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${d.icon}</svg><div><b>${fmtL(d.ml)}</b><span>${d.name}</span></div></button>`).join('');
+
+  function renderWater(){
+    const t = today(), tot = dayTotal(t), pct = Math.min(1, tot / W.goal), list = dayList(t);
+    $('#wSub').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    $('#goalV').textContent = fmtL(W.goal);
+    $('#wAmt').innerHTML = tot >= 1000 ? `${lit(tot)}<small>L</small>` : `${tot}<small>ml</small>`;
+    $('#wOf').textContent = tot >= W.goal ? `Goal hit · ${Math.round(tot / W.goal * 100)}%` : `${fmtL(W.goal - tot)} to go · ${Math.round(pct*100)}%`;
+    $('#wFill').style.strokeDashoffset = RC * (1 - pct);
+    $('#ring').classList.toggle('full', tot >= W.goal);
+    $('#wCount').textContent = list.length ? `${list.length} drink${list.length>1?'s':''} today` : 'Nothing logged yet';
+    $('#wUndo').disabled = !list.length;
+    const days = Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+    const max = Math.max(W.goal, ...days.map(d => dayTotal(today(d))));
+    $('#week').innerHTML = days.map((d,i) => { const v = dayTotal(today(d));
+      return `<div class="${i===6?'today':''}"><i class="${v>=W.goal?'hit':v?'some':''}" style="height:${Math.max(2, v/max*80)}px" title="${fmtL(v)}"></i><span>${d.toLocaleDateString(undefined,{weekday:'narrow'})}</span></div>`; }).join('');
+    $('#logH').hidden = !list.length;
+    $('#log').innerHTML = list.slice().reverse().map(x => `<li><b>${fmtL(x.ml)}</b><span>${new Date(x.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></li>`).join('');
+  }
+  $('#adds').addEventListener('click', e => {
+    const b = e.target.closest('[data-ml]'); if (!b) return; audio();
+    const t = today(), before = dayTotal(t), ml = +b.dataset.ml;
+    (W.days[t] ||= []).push({ t:Date.now(), ml });
+    const keys = Object.keys(W.days).sort(); while (keys.length > 60) delete W.days[keys.shift()];
+    save(); buzz(25); blip(); renderWater();
+    if (before < W.goal && before + ml >= W.goal){
+      const f = $('#flash'); f.innerHTML = `<div class="clock wide">Goal<br>hit.</div><p><b>${fmtL(before + ml)}</b> today.</p>`;
+      $('#toast').classList.remove('show'); f.classList.add('show'); chime(true); buzz([40,30,80]);
+      const hide = () => f.classList.remove('show'); f.onclick = hide; setTimeout(hide, 1800);
+    } else toast(`+${fmtL(ml)}`);
+  });
+  $('#wUndo').addEventListener('click', () => { const l = W.days[today()]; if (l && l.length){ const x = l.pop(); save(); renderWater(); toast(`Removed ${fmtL(x.ml)}`); } });
+  $('#goal').addEventListener('click', () => { W.goal = GOALS[(GOALS.indexOf(W.goal) + 1) % GOALS.length]; save(); renderWater(); });
+
+  /* ---- pages ---- */
+  function showPage(name){
+    document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page' + name);
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.page === name));
+    S.page = name; save(); scrollTo(0,0);
+    if (name === 'Water') renderWater(); else render();
+  }
+  $('#tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
+
   render();
+  if (S.page === 'Water') showPage('Water');
 }
 </script>
 </body>
