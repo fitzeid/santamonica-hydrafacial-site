@@ -109,14 +109,14 @@
   .toast.show{transform:none;opacity:1;visibility:visible}
   .toast button{font-weight:800;text-decoration:underline}
 
-  /* Bottom tab bar */
-  body{padding-bottom:calc(env(safe-area-inset-bottom) + 64px)}
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:#000;border-top:1px solid #1c1c1c;
-    padding-bottom:env(safe-area-inset-bottom)}
-  .tabbar button{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-    font-size:11px;font-weight:600;color:#555}
-  .tabbar svg{width:22px;height:22px}
-  .tabbar button.on{color:#fff}
+  /* Floating page switcher */
+  .tabbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:40;display:flex;gap:12px}
+  .tabbar button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    transition:background .15s,color .15s,transform .1s}
+  .tabbar button:active{transform:scale(.92)}
+  .tabbar svg{width:20px;height:20px}
+  .tabbar button.on{background:#fff;color:#000;border-color:#fff}
   .page[hidden]{display:none}
 
   /* Water page */
@@ -156,7 +156,9 @@
   .log li{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #161616;font-size:14px}
   .log li span{color:#666;font-variant-numeric:tabular-nums}
   .h3{font-size:12px;font-weight:600;color:#666;padding:22px 22px 0}
-  .toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+  .toast{bottom:calc(env(safe-area-inset-bottom) + 78px)}
+  footer{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+  .log{padding-bottom:90px}
 
   @media (min-width:700px){ .adds{grid-template-columns:repeat(4,1fr);padding:22px 6vw} .wrow,.week,.log,.h3{padding-left:6vw;padding-right:6vw} .ringwrap{padding-top:36px}  .card{height:44vh} .card .txt{left:6vw} .check{right:6vw} .card .time{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
@@ -204,8 +206,8 @@
 </section>
 
 <nav class="tabbar" id="tabbar">
-  <button data-page="Today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17"/><path d="M8 12.5l3 3 5-6.5" stroke-linecap="square"/></svg>Today</button>
-  <button data-page="Water"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z"/></svg>Water</button>
+  <button data-page="Today" class="on" aria-label="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17"/><path d="M8 12.5l3 3 5-6.5" stroke-linecap="square"/></svg></button>
+  <button data-page="Water" aria-label="Water"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z"/></svg></button>
 </nav>
 
 <div class="sheet" id="sheet" aria-hidden="true">
