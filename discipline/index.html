@@ -350,6 +350,15 @@
   <div class="h3">Runs</div>
   <ul class="log" id="runLog"></ul>
 
+  <div class="h3">Cloud sync</div>
+  <div class="tools">
+    <div class="cap" id="syncInfo" style="font-size:13px;color:#bbb;line-height:1.5">Connecting…</div>
+    <div class="tool" style="flex-direction:column;align-items:flex-start;gap:8px">Your sync key<span id="syncKey" style="word-break:break-all;user-select:all;-webkit-user-select:all;font-family:ui-monospace,monospace;color:#fff"></span>
+      <button id="copyKey" style="text-decoration:underline;font-size:13px">Copy key</button></div>
+    <form id="linkForm" class="sleepform" style="grid-template-columns:1fr auto;padding:0"><label>New phone? Paste your key<input id="linkIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="li_…"></label><button type="submit">Link</button></form>
+  </div>
+  <details class="how"><summary>Keep your key safe</summary>Save the key in Notes or a password manager now. It’s the only way to load your data on a new phone. Anyone with the key can read your data, so don’t post it. The cloud also keeps one snapshot a day, so a bad sync can be rolled back.</details>
+
   <div class="h3" id="bkInfo">Backup</div>
   <div class="tools">
     <button class="tool" id="expBtn">Export backup<span>Everything, as a JSON file</span></button>
@@ -534,7 +543,7 @@
   let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
   if (!S){ S = fresh(); try { const old = JSON.parse(localStorage.getItem('lockedin.v1')); if (old && old.water) S.water = old.water; } catch(e){} }
   S.log ||= {}; S.runs ||= []; S.sleep ||= {}; S.water ||= { goal:2000, days:{} }; S.water.days ||= {};
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Storage full. Export a backup.'); } };
+  const save = (bump = true) => { if (bump) S.updatedAt = Math.max(Date.now(), (S.updatedAt || 0) + 1); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Storage full. Export a backup.'); } if (bump && typeof cloudLater === 'function') cloudLater(); };
 
   const st = (id, d=today()) => (S.log[d] || {})[id] || 'todo';
   const setSt = (id, v, d=today()) => { S.log[d] ||= {}; if (v === 'todo') delete S.log[d][id]; else S.log[d][id] = v; save(); };
@@ -1055,6 +1064,7 @@
     chart('fCU', el => lineChart(el, T.filter(r => r.chin != null).map(r => ({ d:r.date, y:r.chin, tip:`${r.chin} chin-ups` })), { fmt: v => Math.round(v), empty:'Logged on test days. Two tests draw the line.' }));
     const bd = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / 864e5) : null;
     $('#bkInfo').textContent = bd == null ? 'Backup · never backed up' : `Backup · last one ${bd === 0 ? 'today' : bd + ' day' + (bd > 1 ? 's' : '') + ' ago'}`;
+    paintSync();
     const rows = R.slice().reverse().slice(0, 60);
     $('#runLog').innerHTML = rows.length ? rows.map(r => `<li data-shot="${r.shot ? r.date : ''}">${r.shot ? `<img class="thumb" data-d="${r.date}" alt="">` : ''}<b style="flex:1">${short(r.date)}${r.t ? ' · ' + fmtT(r.t) : ''}</b><span>${[r.dist && r.dist.toFixed(2) + ' km', r.hr && r.hr + ' bpm', r.cad && r.cad + ' spm'].filter(Boolean).join(' · ')}${r.src === 'garmin' ? ' · Garmin' : ''}</span></li>`).join('')
       : '<li><span>No runs yet. Log today’s 5K from its card, or import from Garmin.</span></li>';
@@ -1129,7 +1139,7 @@
   });
   $('#impBak').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { const j = JSON.parse(await f.text()); if (!j.state || !j.state.log) throw 0;
-      S = j.state; save(); for (const [d,v] of Object.entries(j.shots || {})) await idb.put(d, v); toast('Backup restored.'); setTimeout(() => location.reload(), 600);
+      S = j.state; save(); await cloudPush(); for (const [d,v] of Object.entries(j.shots || {})) await idb.put(d, v); toast('Backup restored.'); setTimeout(() => location.reload(), 600);
     } catch(err){ toast('That isn’t a Locked In backup.'); } });
 
   /* ================= HABIT BREAKERS ================= */
@@ -1173,12 +1183,73 @@
     if (e.target.closest('.check')){ const d = hab(id).d, t = today(); if (d[t] === 'clean') delete d[t]; else { d[t] = 'clean'; blip(); buzz(25); } save(); renderHabits(); return; }
     openHabit(id); });
 
+  /* ================= CLOUD SYNC (Supabase) =================
+     Your data is saved under a long random sync key that only your devices know.
+     Every change is pushed a few seconds later; on open, a newer cloud copy wins. */
+  const SB_URL = 'https://hqbahcvrrkmajfqdihhc.supabase.co', SB_KEY = 'sb_publishable_MVYgLufPZWPpXh4QK6ZSGw_FP_V_sg_';
+  const KKEY = 'lockedin.syncKey', UPKEY = 'lockedin.shotsUp';
+  const syncKey = () => { let k = localStorage.getItem(KKEY);
+    if (!k){ k = 'li_' + (crypto.randomUUID ? crypto.randomUUID() + crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2,'0')).join('')).replace(/-/g,''); localStorage.setItem(KKEY, k); }
+    return k; };
+  const sync = { at: null, err: null, busy: false };
+  async function rpc(fn, body){
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+    try { const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:'POST', signal:ac.signal,
+        headers:{ apikey:SB_KEY, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+      if (!r.ok) throw new Error(fn + ' ' + r.status); const t = await r.text(); return t ? JSON.parse(t) : null;
+    } finally { clearTimeout(to); }
+  }
+  let pushT = null;
+  function cloudLater(){ clearTimeout(pushT); pushT = setTimeout(cloudPush, 2500); }
+  async function cloudPush(){
+    if (sync.busy){ return cloudLater(); } sync.busy = true;
+    try {
+      const k = syncKey(), mine = S.updatedAt || Date.now();
+      const kept = await rpc('li_push', { p_key:k, p_data:S, p_updated_at:mine });
+      if (kept > mine){ sync.busy = false; return cloudPull(true); }
+      const up = JSON.parse(localStorage.getItem(UPKEY) || '{}');
+      for (const r of S.runs.filter(r => r.shot && !up[r.date])){ const v = await idb.get(r.date); if (v){ await rpc('li_push_shot', { p_key:k, p_day:r.date, p_img:v }); up[r.date] = 1; localStorage.setItem(UPKEY, JSON.stringify(up)); } }
+      sync.at = Date.now(); sync.err = null;
+    } catch(e){ sync.err = navigator.onLine === false ? 'offline' : 'error'; setTimeout(cloudLater, 30000); }
+    sync.busy = false; if (S.page === 'Dash') paintSync();
+  }
+  async function cloudPull(force){
+    if (current) return;                                  // never swap data mid-session
+    try {
+      const k = syncKey(), got = await rpc('li_pull', { p_key:k });
+      if (got && got.data && (force || got.updated_at > (S.updatedAt || 0))){
+        const page = S.page; localStorage.setItem(KEY, JSON.stringify({ ...got.data, page }));
+        const days = await rpc('li_shot_days', { p_key:k }) || [], up = {};
+        for (const d of days){ if (!(await idb.get(d))){ const v = await rpc('li_pull_shot', { p_key:k, p_day:d }); if (v) await idb.put(d, v); } up[d] = 1; }
+        localStorage.setItem(UPKEY, JSON.stringify(up));
+        location.reload(); return;
+      }
+      if (!got || got.updated_at < (S.updatedAt || 0)) cloudLater();
+      sync.at = Date.now(); sync.err = null;
+    } catch(e){ sync.err = navigator.onLine === false ? 'offline' : 'error'; }
+    if (S.page === 'Dash') paintSync();
+  }
+  function paintSync(){
+    const el = $('#syncInfo'); if (!el) return;
+    el.textContent = sync.err === 'offline' ? 'Offline. Saved on this phone, syncs when you’re back online.'
+      : sync.err ? 'Couldn’t reach the cloud. Retrying automatically.'
+      : sync.at ? `Synced ${Math.round((Date.now() - sync.at) / 60000) < 1 ? 'just now' : Math.round((Date.now() - sync.at) / 60000) + ' min ago'}. Every change is backed up.` : 'Connecting…';
+    $('#syncKey').textContent = syncKey();
+  }
+  $('#copyKey').addEventListener('click', async () => { try { await navigator.clipboard.writeText(syncKey()); toast('Sync key copied. Paste it into Notes.'); } catch(e){ toast('Press and hold the key to copy it.'); } });
+  $('#linkForm').addEventListener('submit', async e => { e.preventDefault(); const k = $('#linkIn').value.trim();
+    if (!/^li_[0-9a-f]{40,}$/i.test(k)) return toast('That doesn’t look like a sync key.');
+    try { const got = await rpc('li_pull', { p_key:k }); if (!got) return toast('No data found for that key.');
+      localStorage.setItem(KKEY, k); localStorage.removeItem(UPKEY); S.updatedAt = 0; toast('Linked. Loading your data…'); cloudPull(true);
+    } catch(err){ toast('Couldn’t reach the cloud. Try again.'); } });
+  window.addEventListener('online', cloudLater);
+
   /* ================= pages + events ================= */
   function renderPage(){ ({ Today:render, Water:renderWater, Streak:renderStreak, Dash:renderDash, Habits:renderHabits })[S.page || 'Today'](); paintNavFlame(); }
   function showPage(name){
     document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page' + name);
     document.querySelectorAll('#fab button').forEach(b => b.classList.toggle('on', b.dataset.page === name));
-    S.page = name; save(); scrollTo(0,0); hideTip(); renderPage();
+    S.page = name; save(false); scrollTo(0,0); hideTip(); renderPage();
   }
   $('#fab').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; render(); } });
@@ -1204,12 +1275,13 @@
   });
   let lastDay = today();
   const tickDay = () => { if (today() !== lastDay){ lastDay = today(); renderPage(); } };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden){ tickDay(); renderPage(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden){ tickDay(); renderPage(); cloudPull(); } else if (pushT){ clearTimeout(pushT); cloudPush(); } });
   setInterval(tickDay, 60000);
 
   try { navigator.storage?.persist?.(); } catch(e){}
-  if (Object.keys(S.log).length > 2 && (!S.lastBackup || Date.now() - S.lastBackup > 7 * 864e5))
-    setTimeout(() => toast('Time for your weekly backup.', 'Back up', () => $('#expBtn').click()), 1500);
+  cloudPull();
+  if (Object.keys(S.log).length > 2 && (!S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5))
+    setTimeout(() => toast('Monthly offline backup? Takes 2 seconds.', 'Back up', () => $('#expBtn').click()), 1500);
   showPage(['Today','Water','Streak','Dash','Habits'].includes(S.page) ? S.page : 'Today');
 }
 </script>
