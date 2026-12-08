@@ -65,6 +65,7 @@
   .card.done .check svg{opacity:1}
   .card.done .media,.card.skipped .media{filter:grayscale(1) brightness(.55)}
   .card.leaving{opacity:0}
+  .card.light .shade{background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.05) 70%),linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.35) 45%,transparent 70%)}
   .empty{padding:60px var(--pad);color:#666;font-size:15px}
   .empty b{display:block;color:#fff;font-size:26px;margin-bottom:8px}
   footer{padding:36px var(--pad) calc(env(safe-area-inset-bottom) + 96px);font-size:12px;color:#444;display:flex;justify-content:space-between}
@@ -385,17 +386,17 @@
       hint:'All 27 pages. Phone away.' },
     { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.webp', mode:'choice',
       hint:'Breathe out slowly. The cold only wins if you let it.' },
-    { id:'meditate', time:'8:20', title:'Meditate', sub:'30 minutes', img:'img/meditate.webp', pos:'50% 40%', mode:'timer',
+    { id:'meditate', time:'8:20', title:'Meditate', sub:'30 minutes', img:'img/meditate.webp', pos:'50% 50%', mode:'timer',
       phases:[{label:'Meditate', s:1800}], hint:'Sit. Breathe. When the mind drifts, come back. That’s the rep.' },
-    { id:'journal', time:'8:55', title:'Morning Journal', sub:'Write it out', img:'img/journal.webp', pos:'40% 82%', mode:'done',
+    { id:'journal', time:'8:55', title:'Morning Journal', sub:'Write it out', img:'img/journal.webp', pos:'50% 50%', mode:'done',
       hint:'What’s on your mind, what you’re grateful for, what today needs from you.' },
-    { id:'deep', time:'9:15', title:'Deep Work', sub:'Gen AI / LLM specialist · 90 min', img:'img/work.webp', pos:'50% 45%', mode:'timer',
+    { id:'deep', time:'9:15', title:'Deep Work', sub:'Gen AI / LLM specialist · 90 min', img:'img/work.webp', pos:'50% 50%', light:1, mode:'timer',
       phases:[{label:'Focus 1',s:1500},{label:'Silence',s:300},{label:'Focus 2',s:1500},{label:'Silence',s:300},{label:'Focus 3',s:1500},{label:'Silence',s:300}],
       hint:'Three 25-minute blocks, 5 minutes of silence after each. Phone face down. One topic. No tabs.' },
-    { id:'bujo', time:'10:45', title:'Bullet Journal', sub:'Log the day. Plan what’s next.', img:'img/bujo.webp', pos:'36% 58%', mode:'done',
+    { id:'bujo', time:'10:45', title:'Bullet Journal', sub:'Log the day. Plan what’s next.', img:'img/bujo.webp', pos:'50% 52%', light:1, mode:'done',
       hint:'Pen, notebook. Tick off what got done, migrate what didn’t, set tomorrow’s list.' },
   ];
-  const tasksFor = d => TASKS.filter(t => t.id !== 'gym' || gymFor(d)).map(t => t.id === 'gym' ? {...t, title:'Gym ' + gymFor(d), sub:'Full body ' + gymFor(d)} : t);
+  const tasksFor = d => TASKS.filter(t => t.id !== 'gym' || gymFor(d)).map(t => t.id === 'gym' ? {...t, title:'Gym ' + gymFor(d), sub:'Full body ' + gymFor(d), ...(gymFor(d) === 'A' ? {img:'img/gymA.webp', pos:'50% 20%'} : {})} : t);
 
   /* ================= state ================= */
   const KEY = 'lockedin.v2';
@@ -487,7 +488,7 @@
         : q.img ? `<div class="bg" style="background-image:url('${q.img}');background-position:${q.pos || '50% 50%'}"></div>`
         : `<div class="bg art-${q.art}"></div>${q.wm ? `<div class="wm">${q.wm}</div>` : ''}`;
       const isCam = q.mode === 'run' && s === 'todo';
-      return `<div class="card ${s}" data-id="${q.id}" role="button" tabindex="0">
+      return `<div class="card ${s}${q.light ? ' light' : ''}" data-id="${q.id}" role="button" tabindex="0">
         <div class="media">${media}<div class="shade"></div></div>
         <div class="num">${String(idx).padStart(2,'0')}</div>
         <div class="time wide">${q.time}</div>
