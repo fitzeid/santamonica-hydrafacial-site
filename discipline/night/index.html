@@ -88,20 +88,14 @@
   .tool{position:relative;display:flex;justify-content:space-between;align-items:center;border:1.5px solid rgba(255,255,255,.22);padding:16px 14px;font-weight:700;font-size:15px;text-align:left}
   .tool span{font-size:12px;color:#888;font-weight:500}
 
-  /* Loading gate */
-  .gate{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 48px);transition:opacity 1.2s}
+  /* Loading gate: centered, writing only */
+  .gate{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--pad);transition:opacity 1.2s}
   .gate.gone{opacity:0;pointer-events:none}
-  .gate .gbg{position:absolute;inset:0;background:url('../img/n-load.webp') center 30%/cover;filter:brightness(.42)}
-  .gate .gbg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.9) 75%)}
+  .gate .gbg{position:absolute;inset:0;background:url('../img/n-load.webp') center 0%/auto 150% no-repeat;filter:brightness(.3)}
   .gate > *:not(.gbg){position:relative}
-  .gate .glab{font-size:15px;color:#bbb;line-height:1.5;margin-bottom:14px}
-  .gate .gt{font-size:clamp(28px,8vw,40px);line-height:1.05}
-  .gate .clock{margin:18px 0 22px}
-  .spin{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:#fff;animation:sp 1.4s linear infinite;margin-bottom:22px}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  .gate .bar i{transition:width .3s linear}
-  .gate .gnote{font-size:12px;color:#666;margin-top:14px}
-
+  .gate .glab{font-size:13px;color:rgba(255,255,255,.6);letter-spacing:.02em}
+  .gate .gt{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+  .gate .gc{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.06em;margin-top:18px}
   .link{padding:0 var(--pad);display:flex;flex-direction:column;gap:12px}
   .link input{height:52px;border:1.5px solid rgba(255,255,255,.3);padding:0 12px;font-size:15px;background:#000}
   .flash{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column;justify-content:center;padding:0 var(--pad)}
@@ -119,12 +113,9 @@
 <!-- 5-minute gate -->
 <div class="gate" id="gate">
   <div class="gbg"></div>
-  <div class="spin"></div>
   <div class="glab">Unwind and set up the candles.</div>
-  <div class="gt wide">Shadow work will commence in</div>
-  <div class="clock" id="gClock">5:00</div>
-  <div class="bar"><i id="gBar"></i></div>
-  <div class="gnote">Leave the app and the countdown starts over.</div>
+  <div class="gt">Shadow work will commence in</div>
+  <div class="gc" id="gClock">5:00</div>
 </div>
 
 <section class="page" id="pageDo">
@@ -364,7 +355,7 @@
     gEnd = Date.now() + GATE_S * 1000; lock(true); clearInterval(gIv);
     const t = () => { const left = (gEnd - Date.now()) / 1000;
       if (left <= 0){ bell(); buzz([200,100,200]); return openApp(); }
-      $('#gClock').textContent = fmtC(left); $('#gBar').style.width = (1 - left / GATE_S) * 100 + '%'; };
+      $('#gClock').textContent = fmtC(left); };
     gIv = setInterval(t, 250); t();
   }
   document.addEventListener('visibilitychange', () => {
