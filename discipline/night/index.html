@@ -95,6 +95,8 @@
   .gate > *:not(.gbg){position:relative}
   .gate .glab{font-size:13px;color:rgba(255,255,255,.6);letter-spacing:.02em}
   .gate .gt{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+  .gate .gskip{position:absolute!important;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.08em;text-transform:uppercase;padding:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  .gate .gskip.on{color:#fff}
   .gate .gc{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.06em;margin-top:18px}
   .link{padding:0 var(--pad);display:flex;flex-direction:column;gap:12px}
   .link input{height:52px;border:1.5px solid rgba(255,255,255,.3);padding:0 12px;font-size:15px;background:#000}
@@ -116,6 +118,7 @@
   <div class="glab">Unwind and set up the candles.</div>
   <div class="gt">Shadow work will commence in</div>
   <div class="gc" id="gClock">5:00</div>
+  <button class="gskip" id="gSkip">Emergency · hold to skip</button>
 </div>
 
 <section class="page" id="pageDo">
@@ -363,6 +366,13 @@
     if (!document.hidden){ renderPage(); cloudPull(); } else if (pushT){ clearTimeout(pushT); cloudPush(); }
   });
   $('#gate').addEventListener('pointerdown', audio);
+  { const b = $('#gSkip'), label = b.textContent; let hIv = null;
+    const stop = () => { clearInterval(hIv); hIv = null; b.classList.remove('on'); b.textContent = label; };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (hIv) return; const end = Date.now() + 3000; b.classList.add('on');
+      const t = () => { const left = Math.ceil((end - Date.now()) / 1000); if (left <= 0){ stop(); return openApp(); } b.textContent = `Keep holding · ${left}`; };
+      hIv = setInterval(t, 100); t(); });
+    ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+    b.addEventListener('contextmenu', e => e.preventDefault()); }
 
   showPage('Do');
   if (skipGate) openApp(); else { startGate(); if (syncKey()) rpc('li_pull', { p_key:syncKey() }).then(got => { if (got && got.data && got.updated_at > (S.updatedAt || 0)){ localStorage.setItem(KEY, JSON.stringify(got.data)); S = got.data; S.night ||= { log:{} }; S.hab ||= {}; renderPage(); } }).catch(() => {}); }
