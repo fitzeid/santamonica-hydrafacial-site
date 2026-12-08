@@ -132,21 +132,13 @@
     <button data-tab="done">Done<span id="cDone"></span></button>
   </nav>
   <main id="list"></main>
-  <div id="linkBox" hidden>
-    <div class="h3" style="font-size:12px;font-weight:600;color:#666;padding:30px var(--pad) 12px">Link to your day app</div>
-    <form class="link" id="linkForm">
-      <div class="hint" style="font-size:13px">So the Don’ts stay shared: open the day app → Runner dashboard → Cloud sync → copy your key, then paste it here.</div>
-      <input id="linkIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="li_…">
-      <button class="btn main" type="submit">Link</button>
-    </form>
-  </div>
   <footer><span>Resets at midnight</span><span id="syncInfo"></span></footer>
 </section>
 
 <section class="page" id="pageDont" hidden>
   <div class="proud"><h1 class="wide">Are you proud of yourself?</h1><p id="hSub"></p></div>
   <main id="hlist"></main>
-  <footer><span>Shared with the day app</span></footer>
+  <footer></footer>
 </section>
 
 <div class="fab" id="fab">
@@ -250,11 +242,7 @@
     } catch(e){ sync.err = 1; }
     paintSync();
   }
-  function paintSync(){ $('#syncInfo').textContent = !syncKey() ? 'Not linked' : sync.err ? 'Offline · saved here' : sync.at ? 'Synced' : ''; $('#linkBox').hidden = !!syncKey(); }
-  $('#linkForm').addEventListener('submit', async e => { e.preventDefault(); const k = $('#linkIn').value.trim();
-    if (!/^li_[0-9a-f]{40,}$/i.test(k)) return toast('That doesn’t look like a sync key.');
-    try { const got = await rpc('li_pull', { p_key:k }); if (!got) return toast('No data found for that key.');
-      localStorage.setItem(KKEY, k); toast('Linked.'); cloudPull(true); } catch(err){ toast('Couldn’t reach the cloud. Try again.'); } });
+  function paintSync(){ $('#syncInfo').textContent = !syncKey() ? '' : sync.err ? 'Offline · saved here' : sync.at ? 'Synced' : ''; }
   window.addEventListener('storage', e => { if (e.key === KEY && !sheetOpen()) location.reload(); });
 
   /* ================= DO ================= */
