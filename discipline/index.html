@@ -12,206 +12,342 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-  :root{ --font:"Archivo",system-ui,-apple-system,sans-serif; }
+  :root{ --font:"Archivo",system-ui,-apple-system,sans-serif; --blue:#9fd6ff; --pad:22px }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
   html,body{margin:0;background:#000;color:#fff;font-family:var(--font)}
   body{min-height:100dvh;overflow-x:clip}
-  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;border-radius:0}
+  button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
+  button{cursor:pointer}
   .wide{font-stretch:125%;font-weight:800;letter-spacing:-.01em}
+  .page[hidden]{display:none}
 
   /* Header */
-  header{padding:calc(env(safe-area-inset-top) + 22px) 22px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  header{padding:calc(env(safe-area-inset-top) + 22px) var(--pad) 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
   .day{font-size:34px;line-height:1}
+  .day small{font-size:14px;color:#555;font-stretch:100%;font-weight:600;margin-left:6px}
   .sub{font-size:13px;color:#8a8a8a;margin-top:8px}
-  .streak{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;padding-bottom:2px}
-  .streak svg{width:14px;height:14px}
-  .progress{height:2px;background:#1c1c1c;margin:0 22px}
+  .badge{font-size:12px;font-weight:700;border:1.5px solid #2a2a2a;padding:7px 10px;white-space:nowrap}
+  .badge.test{border-color:#fff}
+  .progress{height:2px;background:#1c1c1c;margin:0 var(--pad)}
   .progress i{display:block;height:100%;background:#fff;width:0;transition:width .5s ease}
+  .note{margin:14px var(--pad) 0;font-size:13px;color:#bbb;border-left:2px solid #fff;padding:2px 0 2px 10px}
+  .note[hidden]{display:none}
+  nav.tabs{display:flex;gap:22px;padding:18px var(--pad) 20px}
+  nav.tabs button{font-size:14px;font-weight:600;color:#666;padding:4px 0}
+  nav.tabs button span{color:#444;margin-left:4px}
+  nav.tabs button.on{color:#fff}
+  nav.tabs button.on span{color:#888}
 
-  nav{display:flex;gap:22px;padding:18px 22px 20px}
-  nav button{font-size:14px;font-weight:600;color:#666;padding:4px 0}
-  nav button span{color:#444;margin-left:4px}
-  nav button.on{color:#fff}
-  nav button.on span{color:#888}
-
-  /* Cards: full bleed, no gaps, hard edges */
-  .list{position:relative}
-  .card{position:relative;display:block;width:100%;height:clamp(260px,40vh,360px);text-align:left;overflow:hidden;
-    transition:opacity .35s;cursor:pointer}
-  .card .media{position:absolute;inset:0}
-    .card .bg{position:absolute;inset:0;background-size:cover}
-  .card{background:#000}
-  .card .vid{position:absolute;top:50%;left:66%;height:175%;width:auto;max-width:none;transform:translate(-50%,-54%);pointer-events:none}
-  .card.done .vid,.card.skipped .vid{filter:brightness(.55)}
-  .card .shade{position:absolute;inset:0;
-    background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
-  .card:last-child .shade{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.55),transparent 55%)}
-  .card .txt{position:absolute;left:22px;right:96px;bottom:26px}
-  .card .time{position:absolute;top:20px;right:22px;font-size:20px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+  /* Cards: full bleed, hard edges */
+  .card{position:relative;display:block;width:100%;height:clamp(260px,40vh,360px);overflow:hidden;cursor:pointer;background:#000;transition:opacity .3s}
+  .media{position:absolute;inset:0}
+  .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+  .vid{position:absolute;top:50%;left:66%;height:175%;width:auto;max-width:none;transform:translate(-50%,-54%);pointer-events:none}
+  .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.6),transparent 55%)}
+  .art-dots{background:radial-gradient(circle,#3c3c3c 1.3px,transparent 1.8px) 0 0/20px 20px,linear-gradient(160deg,#151515,#040404)}
+  .art-ruled{background:linear-gradient(90deg,transparent 17%,rgba(255,255,255,.14) 17%,rgba(255,255,255,.14) calc(17% + 1px),transparent calc(17% + 1px)),repeating-linear-gradient(#070707 0 31px,#222 31px 32px)}
+  .art-read{background:linear-gradient(160deg,#141414,#030303)}
+  .wm{position:absolute;right:-2%;top:50%;transform:translateY(-58%);font-size:clamp(200px,62vw,320px);line-height:.8;font-stretch:125%;font-weight:900;
+    color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.2);pointer-events:none}
+  .card .time{position:absolute;top:20px;right:var(--pad);font-size:20px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .card .num{position:absolute;top:22px;left:var(--pad);font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+  .card .txt{position:absolute;left:var(--pad);right:96px;bottom:26px}
   .card h2{margin:0;font-size:clamp(26px,7.5vw,34px);line-height:1.02}
-  .card p{margin:8px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.75)}
+  .card p{margin:8px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.78)}
   .card .tag{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin-bottom:10px;color:rgba(255,255,255,.85)}
   .card .tag svg{width:11px;height:11px}
-  .check{position:absolute;right:22px;bottom:26px;z-index:2;width:50px;height:50px;border:1.5px solid rgba(255,255,255,.85);
-    display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.15);transition:background .15s,transform .1s}
+  .check{position:absolute;right:var(--pad);bottom:26px;z-index:2;width:50px;height:50px;border:1.5px solid rgba(255,255,255,.85);
+    display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.2);transition:transform .1s}
   .check:active{transform:scale(.92)}
   .check svg{width:22px;height:22px;opacity:.35}
+  .check.cam svg{opacity:.9}
   .card.done .check{background:#fff;color:#000}
   .card.done .check svg{opacity:1}
-  .card.done .bg,.card.skipped .bg{filter:grayscale(1) brightness(.55)}
+  .card.done .media,.card.skipped .media{filter:grayscale(1) brightness(.55)}
   .card.leaving{opacity:0}
-  .empty{padding:60px 22px;color:#666;font-size:15px}
+  .empty{padding:60px var(--pad);color:#666;font-size:15px}
   .empty b{display:block;color:#fff;font-size:26px;margin-bottom:8px}
-
-  footer{padding:36px 22px calc(env(safe-area-inset-bottom) + 30px);font-size:12px;color:#444;display:flex;justify-content:space-between}
+  footer{padding:36px var(--pad) calc(env(safe-area-inset-bottom) + 96px);font-size:12px;color:#444;display:flex;justify-content:space-between}
   footer button{color:#555}
 
-  /* Session */
-  .sheet{position:fixed;inset:0;z-index:50;background:#000;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
-  .sheet.open{transform:none}
-  .sheet .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.35)}
-  .sheet .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000)}
-  .sbody{position:relative;height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;
-    padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 22px)}
+  /* Floating page switcher */
+  .fab{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:40;display:flex;gap:10px}
+  .fab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.45);
+    border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .15s,color .15s,transform .1s}
+  .fab button:active{transform:scale(.92)}
+  .fab svg{width:20px;height:20px}
+  .fab button.on{background:#fff;color:#000;border-color:#fff}
+
+  /* Session sheet */
+  .sheet{position:fixed;inset:0;z-index:50;background:#000;transform:translateY(100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s;overflow-y:auto}
+  .sheet.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+  .sheet .sbg{position:fixed;inset:0;background-size:cover;background-position:center;filter:brightness(.32)}
+  .sheet .sbg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000)}
+  .sbody{position:relative;min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;
+    padding:calc(env(safe-area-inset-top) + 18px) var(--pad) calc(env(safe-area-inset-bottom) + 22px)}
   .x{width:44px;height:44px;display:grid;place-items:center;margin-left:-10px}
   .sbody h1{margin:22px 0 6px;font-size:clamp(34px,10vw,46px);line-height:1}
-  .sbody .lead{margin:0;color:rgba(255,255,255,.7);font-size:15px}
-  .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px}
+  .sbody .lead{margin:0;color:rgba(255,255,255,.72);font-size:15px}
+  .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:24px 0}
   .clock{font-size:clamp(84px,27vw,136px);line-height:.9;font-variant-numeric:tabular-nums;font-stretch:110%;font-weight:700;letter-spacing:-.03em}
-  .plabel{font-size:13px;color:rgba(255,255,255,.6);display:flex;gap:16px}
+  .plabel{font-size:13px;color:rgba(255,255,255,.6);display:flex;gap:14px;flex-wrap:wrap}
   .plabel b{color:#fff;font-weight:600}
   .plabel s{text-decoration:none;color:rgba(255,255,255,.35)}
   .bar{height:2px;background:rgba(255,255,255,.15)}
   .bar i{display:block;height:100%;background:#fff;width:0}
-  .bar.ice i{background:#9fd6ff}
+  .bar.ice i{background:var(--blue)}
   .tap{flex:1;display:flex;flex-direction:column;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
-  .tap .clock{transition:transform .08s}
   .tap:active .clock{transform:scale(.97)}
-  .hint{font-size:14px;color:rgba(255,255,255,.55);line-height:1.5;max-width:340px}
+  .hint{font-size:14px;color:rgba(255,255,255,.58);line-height:1.5;max-width:360px}
   .opts{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.12)}
   .opt{display:flex;justify-content:space-between;align-items:center;padding:22px 4px;background:#000;font-size:20px;text-align:left}
   .opt span{font-size:14px;color:#888;font-stretch:100%;font-weight:500}
+  .steps{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.12)}
+  .steps div{display:flex;justify-content:space-between;padding:14px 2px;background:#000;font-size:15px;color:#666}
+  .steps div.on{color:#fff;font-weight:700}
+  .steps div.ok{color:var(--blue)}
   .actions{display:flex;gap:10px}
-  .btn{height:56px;flex:1;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .btn{height:56px;flex:1;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
   .btn.main{background:#fff;color:#000}
+  .btn.main:disabled{background:#333;color:#777}
   .btn.line{border:1.5px solid rgba(255,255,255,.3);flex:0 0 auto;padding:0 20px}
 
-  /* Done flash */
-  .flash{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column;justify-content:center;padding:0 22px}
-  .flash.show{display:flex;animation:fi .2s}
-  .flash .clock{font-size:clamp(64px,20vw,120px)}
-  .flash p{margin:14px 0 0;color:#888;font-size:15px}
-  .flash p b{color:#fff;font-weight:600}
-  @keyframes fi{from{opacity:0}}
+  /* Run form */
+  .shot{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:180px;
+    border:1.5px dashed rgba(255,255,255,.35);font-weight:700;cursor:pointer;overflow:hidden;text-align:center}
+  .shot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .shot img{display:block;width:100%;max-height:340px;object-fit:contain;background:#050505}
+  .shot span{font-size:13px;color:#888;font-weight:500}
+  .shot.has{border-style:solid;border-color:#fff}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fields label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#888;font-weight:600}
+  .fields input{height:50px;border:1.5px solid rgba(255,255,255,.25);padding:0 12px;font-size:17px;color:#fff;background:rgba(0,0,0,.5)}
+  .fields input:focus{outline:none;border-color:#fff}
+  .warn{font-size:13px;color:#ffb4a8;min-height:18px}
 
-  .toast{position:fixed;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:95;background:#fff;color:#000;
-    padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;transform:translateY(20px);opacity:0;visibility:hidden;transition:transform .3s,opacity .3s,visibility .3s}
-  .toast.show{transform:none;opacity:1;visibility:visible}
-  .toast button{font-weight:800;text-decoration:underline}
-
-  /* Floating page switcher */
-  .tabbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:40;display:flex;gap:12px}
-  .tabbar button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;
-    background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-    transition:background .15s,color .15s,transform .1s}
-  .tabbar button:active{transform:scale(.92)}
-  .tabbar svg{width:20px;height:20px}
-  .tabbar button.on{background:#fff;color:#000;border-color:#fff}
-  .page[hidden]{display:none}
-
-  /* Water page */
-  .wtop{display:flex;justify-content:space-between;align-items:flex-end}
-  .goal{font-size:13px;font-weight:600;color:#8a8a8a;border:1.5px solid #2a2a2a;padding:8px 12px}
-  .goal b{color:#fff}
-  .ringwrap{display:flex;justify-content:center;padding:26px 22px 8px}
+  /* Water */
+  .ringwrap{display:flex;justify-content:center;padding:26px var(--pad) 8px}
   .ring{position:relative;width:min(72vw,300px);aspect-ratio:1}
   .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
   .ring circle{fill:none;stroke-width:10}
   .ring .trk{stroke:#161616}
-  .ring .fill{stroke:#9fd6ff;transition:stroke-dashoffset .7s cubic-bezier(.2,.9,.2,1)}
+  .ring .fill{stroke:var(--blue);transition:stroke-dashoffset .7s cubic-bezier(.2,.9,.2,1)}
   .ring.full .fill{stroke:#fff}
   .ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
   .ring .amt{font-size:clamp(52px,16vw,72px);line-height:1;font-stretch:125%;font-weight:800;font-variant-numeric:tabular-nums}
   .ring .amt small{font-size:.4em;color:#666;margin-left:4px}
   .ring .of{font-size:13px;color:#8a8a8a}
-  .adds{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px}
-  .add{height:104px;border:1.5px solid rgba(255,255,255,.22);display:flex;flex-direction:column;justify-content:space-between;
-    align-items:flex-start;padding:14px;text-align:left;transition:background .12s,transform .1s}
+  .adds{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px var(--pad)}
+  .add{height:104px;border:1.5px solid rgba(255,255,255,.22);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;text-align:left;transition:background .12s,transform .1s}
   .add:active{background:#fff;color:#000;transform:scale(.97)}
   .add svg{width:26px;height:26px}
   .add b{display:block;font-size:20px;font-stretch:125%;font-weight:800;line-height:1}
   .add span{display:block;font-size:12px;color:#8a8a8a;margin-top:4px}
-  .add:active span{color:#444}
-  .wrow{display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:13px;color:#8a8a8a}
+  .wrow{display:flex;justify-content:space-between;align-items:center;padding:6px var(--pad) 0;font-size:13px;color:#8a8a8a}
   .wrow button{color:#fff;font-weight:600;padding:8px 0}
   .wrow button:disabled{color:#333}
-  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:18px 22px 6px;height:120px}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:18px var(--pad) 6px;height:120px}
   .week div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
   .week i{display:block;width:100%;background:#1c1c1c;min-height:2px}
   .week i.some{background:rgba(159,214,255,.4)}
-  .week i.hit{background:#9fd6ff}
+  .week i.hit{background:var(--blue)}
   .week .today span{color:#fff;font-weight:700}
   .week span{font-size:11px;color:#555}
-  .log{list-style:none;margin:0;padding:12px 22px 10px}
-  .log li{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #161616;font-size:14px}
+  .log{list-style:none;margin:0;padding:12px var(--pad) 10px}
+  .log li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #161616;font-size:14px}
   .log li span{color:#666;font-variant-numeric:tabular-nums}
-  .h3{font-size:12px;font-weight:600;color:#666;padding:22px 22px 0}
-  .toast{bottom:calc(env(safe-area-inset-bottom) + 78px)}
-  footer{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
-  .log{padding-bottom:90px}
+  .h3{font-size:12px;font-weight:600;color:#666;padding:26px var(--pad) 0}
+  .h3[hidden]{display:none}
 
-  @media (min-width:700px){ .adds{grid-template-columns:repeat(4,1fr);padding:22px 6vw} .wrow,.week,.log,.h3{padding-left:6vw;padding-right:6vw} .ringwrap{padding-top:36px}  .card{height:44vh} .card .txt{left:6vw} .check{right:6vw} .card .time{right:6vw} header,nav,footer{padding-left:6vw;padding-right:6vw} .progress{margin:0 6vw} }
+  /* Streak */
+  .flamewrap{display:flex;flex-direction:column;align-items:center;padding:20px var(--pad) 0}
+  .flame{width:min(46vw,190px);height:auto}
+  .flame .out{fill:none;stroke:#fff;stroke-width:.5}
+  .flame .in{fill:#fff}
+  .flame rect{transition:y .8s cubic-bezier(.2,.9,.2,1)}
+  .bignum{font-size:clamp(72px,24vw,112px);line-height:.9;font-stretch:125%;font-weight:900;margin-top:16px;font-variant-numeric:tabular-nums}
+  .biglab{font-size:14px;color:#8a8a8a;margin-top:8px;text-align:center}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px var(--pad) 0}
+  .tile{border:1.5px solid #1f1f1f;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .tile b{font-size:26px;font-stretch:125%;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .tile span{font-size:12px;color:#888}
+  .tile em{font-style:normal;font-size:12px;font-weight:700}
+  .tile em.good{color:var(--blue)}
+  .tile em.bad{color:#888}
+  .mile{padding:20px var(--pad) 0}
+  .mile .lab{display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:8px}
+  .mile .lab b{color:#fff}
+  .grid365{display:grid;grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:3px;padding:14px var(--pad) 0}
+  .grid365 i{aspect-ratio:1;background:#111}
+  .grid365 i.c{background:#fff}
+  .grid365 i.p{background:#444}
+  .grid365 i.m{background:#000;outline:1px solid #3a3a3a;outline-offset:-1px}
+  .grid365 i.t{outline:1.5px solid var(--blue);outline-offset:-1.5px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px var(--pad) 0;font-size:12px;color:#777}
+  .legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:#111}
+
+  /* Dashboard */
+  .card2{padding:26px var(--pad) 0}
+  .card2 h4{margin:0;font-size:17px;font-weight:700}
+  .card2 .cap{font-size:13px;color:#888;margin-top:4px;line-height:1.4}
+  .fig{position:relative;height:190px;margin-top:12px}
+  .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .fig .none{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#555;border:1px dashed #222;text-align:center;padding:0 20px}
+  .tip{position:fixed;z-index:90;pointer-events:none;background:#fff;color:#000;font-size:12px;font-weight:600;padding:6px 8px;white-space:nowrap;display:none}
+  .tools{display:flex;flex-direction:column;gap:10px;padding:14px var(--pad) 0}
+  .tool{position:relative;display:flex;justify-content:space-between;align-items:center;border:1.5px solid rgba(255,255,255,.22);padding:16px 14px;font-weight:700;font-size:15px;text-align:left}
+  .tool span{font-size:12px;color:#888;font-weight:500}
+  .tool input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  details.how{margin:12px var(--pad) 0;font-size:13px;color:#999;line-height:1.55}
+  details.how summary{cursor:pointer;color:#fff;font-weight:600}
+  details.how ol{padding-left:18px;margin:8px 0}
+  .sleepform{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:14px var(--pad) 0;align-items:end}
+  .sleepform label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#888;font-weight:600}
+  .sleepform input{height:48px;border:1.5px solid rgba(255,255,255,.25);padding:0 12px;font-size:16px;color:#fff;background:#000}
+  .sleepform button{height:48px;padding:0 18px;background:#fff;color:#000;font-weight:700}
+
+  /* Flash + toast */
+  .flash{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column;justify-content:center;padding:0 var(--pad)}
+  .flash.show{display:flex;animation:fi .2s}
+  .flash .clock{font-size:clamp(60px,19vw,120px)}
+  .flash p{margin:14px 0 0;color:#888;font-size:15px}
+  .flash p b{color:#fff;font-weight:600}
+  @keyframes fi{from{opacity:0}}
+  .toast{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:95;background:#fff;color:#000;
+    padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;transform:translateY(20px);opacity:0;visibility:hidden;transition:transform .3s,opacity .3s,visibility .3s}
+  .toast.show{transform:none;opacity:1;visibility:visible}
+  .toast button{font-weight:800;text-decoration:underline}
+  .viewer{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;padding:20px}
+  .viewer.show{display:flex}
+  .viewer img{max-width:100%;max-height:100%}
+  .thumb{width:44px;height:44px;object-fit:cover;flex:none;border:1px solid #333}
+
+  @media (min-width:700px){ :root{--pad:6vw} .card{height:44vh} .adds{grid-template-columns:repeat(4,1fr)} .tiles{grid-template-columns:repeat(4,1fr)} .fig{height:240px} }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
 <body>
+
+<!-- ============ TODAY ============ -->
 <section class="page" id="pageToday">
-<header>
-  <div>
-    <div class="day wide" id="day">Day 1</div>
-    <div class="sub" id="sub"></div>
-  </div>
-  <div class="streak" id="streak" title="Days in a row with all four done"></div>
-</header>
-<div class="progress"><i id="prog"></i></div>
-<nav id="tabs">
-  <button data-tab="todo" class="on">To do<span id="cTodo"></span></button>
-  <button data-tab="done">Done<span id="cDone"></span></button>
-  <button data-tab="skipped">Skipped<span id="cSkip"></span></button>
-</nav>
-<main class="list" id="list"></main>
-<footer><span>Resets at midnight</span><button id="reset">Reset</button></footer>
+  <header>
+    <div>
+      <div class="day wide" id="day">Day 1</div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="badge" id="gymBadge"></div>
+  </header>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="note" id="testNote" hidden></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="todo" class="on">To do<span id="cTodo"></span></button>
+    <button data-tab="done">Done<span id="cDone"></span></button>
+    <button data-tab="skipped">Skipped<span id="cSkip"></span></button>
+  </nav>
+  <main id="list"></main>
+  <footer><span>Resets at midnight</span><button id="reset">Reset all</button></footer>
 </section>
 
+<!-- ============ WATER ============ -->
 <section class="page" id="pageWater" hidden>
-  <header class="wtop">
-    <div>
-      <div class="day wide">Water</div>
-      <div class="sub" id="wSub"></div>
-    </div>
-    <button class="goal" id="goal" aria-label="Change daily goal">Goal <b id="goalV">2 L</b></button>
+  <header>
+    <div><div class="day wide">Water</div><div class="sub" id="wSub"></div></div>
+    <button class="badge" id="goal" aria-label="Change daily goal">Goal <b id="goalV">2 L</b></button>
   </header>
-  <div class="ringwrap">
-    <div class="ring" id="ring">
-      <svg viewBox="0 0 300 300"><circle class="trk" cx="150" cy="150" r="140"/><circle class="fill" id="wFill" cx="150" cy="150" r="140"/></svg>
-      <div class="mid"><div class="amt" id="wAmt">0</div><div class="of" id="wOf"></div></div>
-    </div>
-  </div>
+  <div class="ringwrap"><div class="ring" id="ring">
+    <svg viewBox="0 0 300 300"><circle class="trk" cx="150" cy="150" r="140"/><circle class="fill" id="wFill" cx="150" cy="150" r="140"/></svg>
+    <div class="mid"><div class="amt" id="wAmt">0</div><div class="of" id="wOf"></div></div>
+  </div></div>
   <div class="adds" id="adds"></div>
   <div class="wrow"><span id="wCount"></span><button id="wUndo">Undo last</button></div>
   <div class="h3">Last 7 days</div>
   <div class="week" id="week"></div>
   <div class="h3" id="logH">Today</div>
-  <ul class="log" id="log"></ul>
+  <ul class="log" id="wLog"></ul>
+  <footer></footer>
 </section>
 
-<nav class="tabbar" id="tabbar">
+<!-- ============ STREAK ============ -->
+<section class="page" id="pageStreak" hidden>
+  <header>
+    <div><div class="day wide">Streak</div><div class="sub">365-day challenge · from Dec 10, 2026</div></div>
+  </header>
+  <div class="flamewrap">
+    <svg class="flame" viewBox="0 0 24 24" aria-hidden="true">
+      <defs><clipPath id="fclip"><rect id="fRect" x="0" y="24" width="24" height="24"/></clipPath></defs>
+      <path class="in" clip-path="url(#fclip)" d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/>
+      <path class="out" d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/>
+    </svg>
+    <div class="bignum wide" id="sNum">0</div>
+    <div class="biglab" id="sLab"></div>
+  </div>
+  <div class="mile"><div class="lab"><span id="mLab"></span><b id="mVal"></b></div><div class="bar"><i id="mBar"></i></div></div>
+  <div class="tiles" id="sTiles"></div>
+  <div class="h3">365 days</div>
+  <div class="grid365" id="grid"></div>
+  <div class="legend"><span><i style="background:#fff"></i>All done</span><span><i style="background:#444"></i>Partly</span><span><i style="outline:1px solid #3a3a3a;background:#000"></i>Missed</span><span><i></i>Ahead</span></div>
+  <footer></footer>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section class="page" id="pageDash" hidden>
+  <header>
+    <div><div class="day wide">Runner</div><div class="sub" id="dSub">5K every day · Garmin + manual logs</div></div>
+  </header>
+  <div class="tiles" id="dTiles"></div>
+
+  <div class="card2"><h4>5K time</h4><div class="cap" id="cap5k">Lower is better.</div><div class="fig" id="f5k"></div></div>
+  <div class="card2"><h4>Meters per heartbeat</h4><div class="cap" id="capEff">Speed ÷ heart rate. Going up means you run faster at a lower heart rate.</div><div class="fig" id="fEff"></div></div>
+  <div class="card2"><h4>Pace vs heart rate</h4><div class="cap" id="capPHR">Each dot is a run, brighter is more recent. You want the newest dots low and to the left: faster pace, lower heart rate.</div><div class="fig" id="fPHR"></div></div>
+  <div class="card2"><h4>Cadence</h4><div class="cap" id="capCad">Steps per minute. The band marks 170–180 spm, a common target.</div><div class="fig" id="fCad"></div></div>
+  <div class="card2"><h4>Sleep</h4><div class="cap" id="capSleep">Hours slept each night, last 30 nights.</div><div class="fig" id="fSleep"></div></div>
+  <div class="card2"><h4>Sleep vs next-morning 5K</h4><div class="cap" id="capSR">Each dot pairs a night's sleep with the next run.</div><div class="fig" id="fSR"></div></div>
+
+  <div class="h3">Log last night's sleep</div>
+  <form class="sleepform" id="sleepForm">
+    <label>Hours<input id="slH" type="number" step="0.1" min="0" max="16" inputmode="decimal" placeholder="7.5"></label>
+    <label>Sleep score<input id="slS" type="number" min="0" max="100" inputmode="numeric" placeholder="80"></label>
+    <button type="submit">Save</button>
+  </form>
+
+  <div class="h3">Garmin Connect</div>
+  <div class="tools">
+    <label class="tool">Import activities CSV<span>Runs: time, HR, cadence</span><input type="file" id="impAct" accept=".csv,text/csv"></label>
+    <label class="tool">Import sleep CSV<span>Hours, score, resting HR</span><input type="file" id="impSleep" accept=".csv,text/csv"></label>
+  </div>
+  <details class="how"><summary>How to export from Garmin Connect</summary>
+    <ol>
+      <li><b>Runs:</b> on connect.garmin.com open Activities → All Activities, filter to Running, scroll so every run is loaded, then click <b>Export CSV</b> (top right).</li>
+      <li><b>Sleep:</b> open Reports → Sleep → Sleep Score, pick a range (4 weeks or 1 year), then click the <b>export</b> icon.</li>
+      <li>Import the files here. Re-importing is safe: runs that are already here are skipped.</li>
+    </ol>
+    Garmin doesn't let a personal web app read your account directly, so data comes in by export file or from what you type when you log a run.
+  </details>
+
+  <div class="h3">Runs</div>
+  <ul class="log" id="runLog"></ul>
+
+  <div class="h3">Backup</div>
+  <div class="tools">
+    <button class="tool" id="expBtn">Export backup<span>Everything, as a JSON file</span></button>
+    <label class="tool">Restore backup<span>From an exported file</span><input type="file" id="impBak" accept=".json,application/json"></label>
+  </div>
+  <details class="how"><summary>Why back up?</summary>Your data lives on this phone only. Export a backup now and then, so 365 days of streaks and runs survive a lost phone or a cleared browser.</details>
+  <footer></footer>
+</section>
+
+<!-- Floating page switcher -->
+<div class="fab" id="fab">
   <button data-page="Today" class="on" aria-label="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17"/><path d="M8 12.5l3 3 5-6.5" stroke-linecap="square"/></svg></button>
   <button data-page="Water" aria-label="Water"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z"/></svg></button>
-</nav>
+  <button data-page="Streak" aria-label="Streak"><svg viewBox="0 0 24 24"><defs><clipPath id="navclip"><rect id="navRect" x="0" y="24" width="24" height="24"/></clipPath></defs>
+    <path fill="currentColor" clip-path="url(#navclip)" d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/>
+    <path fill="none" stroke="currentColor" stroke-width="2" d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/></svg></button>
+  <button data-page="Dash" aria-label="Runner dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></button>
+</div>
 
 <div class="sheet" id="sheet" aria-hidden="true">
-  <div class="bg" id="sbg"></div>
+  <div class="sbg" id="sbg"></div>
   <div class="sbody">
     <button class="x" id="close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <h1 class="wide" id="sTitle"></h1>
@@ -222,126 +358,189 @@
 </div>
 <div class="flash" id="flash"></div>
 <div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+<div class="viewer" id="viewer"><img id="viewImg" alt="Run screenshot"></div>
 
 <script>
 {
-  const QUESTS = [
-    { id:'run', time:'6:00', title:'Running', sub:'Just 10 minutes', img:'img/run.webp', pos:'50% 60%', mode:'timer',
-      phases:[{label:'Run', s:600}], hint:'Shoes on. Out the door. You only owe ten minutes.' },
-    { id:'workout', time:'7:00', title:'Workout', sub:'Just 10 push-ups', img:'img/workout-poster.webp', video:'img/workout.mp4', pos:'50% 50%', mode:'counter', target:10,
-      hint:'Tap anywhere on each rep.' },
-    { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.webp', pos:'50% 50%', mode:'choice',
+  /* ================= dates ================= */
+  const START = '2026-12-10', TEST = '2026-12-09', GOAL_DAYS = 365;
+  const ymd = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const parseD = s => new Date(s + 'T12:00');
+  const diff = (a,b) => Math.round((parseD(b) - parseD(a))/864e5);
+  const addD = (s,n) => { const d = parseD(s); d.setDate(d.getDate()+n); return ymd(d); };
+  const today = () => ymd();
+  const short = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const isReal = d => diff(START, d) >= 0;
+  const gymFor = d => { const i = diff(START, d); if (i < 0) return 'A'; return ['A',null,'B',null][i % 4]; };
+
+  /* ================= tasks ================= */
+  const TASKS = [
+    { id:'bujo', time:'5:00', title:'Bullet Journal', sub:'Before anything else. Plan the day.', art:'dots', mode:'done',
+      hint:'Pen, notebook, today’s list. Nothing else gets touched until this is done.' },
+    { id:'run', time:'5:15', title:'5K Run', sub:'Every day. Screenshot to tick it off.', img:'img/run.webp', pos:'50% 60%', mode:'run' },
+    { id:'cali', time:'5:45', title:'Calisthenics', sub:'10 push-ups · 10 chin-ups · 10 pistol squats', img:'img/cali.webp', pos:'50% 35%', mode:'circuit',
+      sets:[{n:'Push-ups',r:10},{n:'Chin-ups',r:10},{n:'Pistol squats',r:10}], hint:'Right after the run. Tap anywhere on each rep.' },
+    { id:'gym', time:'6:15', title:'Gym', sub:'Full body', img:'img/workout-poster.webp', video:'img/workout.mp4', mode:'gym',
+      hint:'Full body. Log your sets in your notebook. Tap Done when you rack the last weight.' },
+    { id:'read', time:'7:30', title:'Read: Stoic', sub:'The whole book · 27 pages', art:'read', wm:'27', mode:'pages', target:27,
+      hint:'All 27 pages. Phone away.' },
+    { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.webp', mode:'choice',
       hint:'Breathe out slowly. The cold only wins if you let it.' },
-    { id:'work', time:'9:00', title:'Dedicated Work', sub:'25 min focus, then 5 min of silence', img:'img/work.webp', pos:'50% 45%', mode:'timer',
-      phases:[{label:'Focus', s:1500},{label:'Silence', s:300}], hint:'Phone face down. One task. No tabs.' },
+    { id:'meditate', time:'8:20', title:'Meditate', sub:'30 minutes', img:'img/meditate.webp', pos:'50% 40%', mode:'timer',
+      phases:[{label:'Meditate', s:1800}], hint:'Sit. Breathe. When the mind drifts, come back. That’s the rep.' },
+    { id:'journal', time:'8:55', title:'Morning Journal', sub:'Write it out', art:'ruled', mode:'done',
+      hint:'What’s on your mind, what you’re grateful for, what today needs from you.' },
+    { id:'deep', time:'9:15', title:'Deep Work', sub:'Gen AI / LLM specialist · 90 min', img:'img/work.webp', pos:'50% 45%', mode:'timer',
+      phases:[{label:'Focus 1',s:1500},{label:'Silence',s:300},{label:'Focus 2',s:1500},{label:'Silence',s:300},{label:'Focus 3',s:1500},{label:'Silence',s:300}],
+      hint:'Three 25-minute blocks, 5 minutes of silence after each. Phone face down. One topic. No tabs.' },
   ];
+  const tasksFor = d => TASKS.filter(t => t.id !== 'gym' || gymFor(d)).map(t => t.id === 'gym' ? {...t, title:'Gym ' + gymFor(d), sub:'Full body ' + gymFor(d)} : t);
 
-  /* ---- state ---- */
-  const KEY = 'lockedin.v1';
-  const today = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const diff = (a,b) => Math.round((new Date(b+'T12:00') - new Date(a+'T12:00'))/864e5);
-  const fresh = () => ({ start:today(), date:today(), status:{}, streaks:{}, dayStreak:0, lastClear:null });
-  let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
-  S.streaks ||= {}; S.status ||= {};
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
-  function rollover(){
-    const t = today(); if (S.date === t) return false;
-    S.date = t; S.status = {};
-    if (S.lastClear && diff(S.lastClear, t) > 1) S.dayStreak = 0;
-    save(); return true;
+  /* ================= state ================= */
+  const KEY = 'lockedin.v2';
+  const fresh = () => ({ log:{}, runs:[], sleep:{}, water:{ goal:2000, days:{} }, page:'Today' });
+  let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  if (!S){ S = fresh(); try { const old = JSON.parse(localStorage.getItem('lockedin.v1')); if (old && old.water) S.water = old.water; } catch(e){} }
+  S.log ||= {}; S.runs ||= []; S.sleep ||= {}; S.water ||= { goal:2000, days:{} }; S.water.days ||= {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('Storage full. Export a backup.'); } };
+
+  const st = (id, d=today()) => (S.log[d] || {})[id] || 'todo';
+  const setSt = (id, v, d=today()) => { S.log[d] ||= {}; if (v === 'todo') delete S.log[d][id]; else S.log[d][id] = v; save(); };
+  const doneCount = d => tasksFor(d).filter(t => st(t.id, d) === 'done').length;
+  const cleared = d => doneCount(d) === tasksFor(d).length;
+
+  function streakNow(){
+    let d = today(); if (!cleared(d)) d = addD(d, -1);
+    let n = 0; while (isReal(d) && cleared(d)){ n++; d = addD(d, -1); }
+    return n;
   }
-  rollover();
-  const st = id => S.status[id] || 'todo';
-  const qStreak = id => { const s = S.streaks[id]; return s && diff(s.last, S.date) <= 1 ? s.count : 0; };
+  function stats(){
+    let best = 0, run = 0, clearedN = 0, missed = 0;
+    const t = today();
+    for (let d = START; diff(d, t) >= 0; d = addD(d, 1)){
+      if (cleared(d)){ run++; clearedN++; best = Math.max(best, run); }
+      else { if (d !== t) missed++; run = 0; }
+    }
+    return { best, clearedN, missed, elapsed: Math.max(0, diff(START, t) + 1) };
+  }
 
-  /* ---- render ---- */
+  /* ================= screenshots (IndexedDB) ================= */
+  const idb = (() => {
+    let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open('lockedin', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('shots'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('shots', mode); const r = fn(t.objectStore('shots'));
+      t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
+    return { put:(k,v) => tx('readwrite', s => s.put(v,k)), get:k => tx('readonly', s => s.get(k)).catch(() => null), del:k => tx('readwrite', s => s.delete(k)) };
+  })();
+  function shrink(file){
+    return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => { const k = Math.min(1, 1100 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+        c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); };
+      img.onerror = rej; img.src = url; });
+  }
+
+  /* ================= helpers ================= */
   const $ = s => document.querySelector(s);
-  const flame = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 1s1 3.5-1.5 6.5S7 11 7 15a5 5 0 0 0 10 0c0-2-1-3.5-1-3.5s2.5 1 3 4C20 20 16.5 23 12 23S4 20 4 15.5C4 9 11 7 13.5 1z"/></svg>';
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtT = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = String(s%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
+  const fmtC = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+  const parseT = v => { if (!v) return null; const p = String(v).trim().split(':').map(Number); if (p.some(isNaN)) return null;
+    return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : p[0]*60; };
+  const num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g,'')); return isNaN(n) ? null : n; };
+  const flame = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/></svg>';
   const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  let tab = 'todo';
+  const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>';
+  const qStreak = id => { let d = today(); if (st(id, d) !== 'done') d = addD(d, id === 'gym' ? -2 : -1); let n = 0;
+    while (isReal(d) && (tasksFor(d).some(t => t.id === id)) && st(id, d) === 'done'){ n++; d = addD(d, id === 'gym' ? -2 : -1); } return n; };
+  const runOn = d => S.runs.filter(r => r.date === d).sort((a,b) => (b.src === 'manual') - (a.src === 'manual'))[0];
 
+  /* ================= TODAY ================= */
+  let tab = 'todo';
   function render(){
-    const n = {todo:0,done:0,skipped:0}; QUESTS.forEach(q => n[st(q.id)]++);
-    $('#day').textContent = 'Day ' + (diff(S.start, S.date) + 1);
-    $('#sub').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}) + ' · ' + n.done + ' of 4 done';
-    $('#streak').innerHTML = S.dayStreak ? flame + S.dayStreak : '';
-    $('#prog').style.width = n.done/4*100 + '%';
+    const t = today(), list = tasksFor(t), n = {todo:0,done:0,skipped:0};
+    list.forEach(q => n[st(q.id)]++);
+    const i = diff(START, t), g = gymFor(t);
+    $('#day').innerHTML = i >= 0 ? `Day ${i+1}<small>/ ${GOAL_DAYS}</small>` : (t === TEST ? 'Test day' : 'Preview');
+    $('#sub').textContent = parseD(t).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}) + ` · ${n.done} of ${list.length} done`;
+    let next = ''; if (!g){ for (let k = 1; k < 4; k++){ const nd = addD(t,k); if (gymFor(nd)){ next = `Gym ${gymFor(nd)} ${k===1?'tomorrow':parseD(nd).toLocaleDateString(undefined,{weekday:'long'})}`; break; } } }
+    $('#gymBadge').textContent = i < 0 ? (t === TEST ? 'Test' : `Starts ${short(START)}`) : g ? `Gym ${g} day` : 'Rest day';
+    $('#gymBadge').classList.toggle('test', i < 0);
+    const note = $('#testNote');
+    if (i < 0){ note.hidden = false; note.textContent = t === TEST ? 'Test run. Everything works, nothing counts. Day 1 is tomorrow, Dec 10.' : `Preview of the routine. Test day is ${short(TEST)}, Day 1 is ${short(START)}. Nothing counts yet.`; }
+    else if (!g){ note.hidden = false; note.textContent = `Rest day: calisthenics only, no gym. Next: ${next}.`; }
+    else note.hidden = true;
+    $('#prog').style.width = n.done / list.length * 100 + '%';
     $('#cTodo').textContent = n.todo; $('#cDone').textContent = n.done; $('#cSkip').textContent = n.skipped;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    const items = QUESTS.filter(q => st(q.id) === tab);
+    const items = list.filter(q => st(q.id) === tab);
     if (!items.length){
-      const m = { todo: n.done===4 ? ['Day cleared.','Same again tomorrow.'] : ['Nothing left.','Check what you skipped.'],
-                  done:['Nothing yet.','Start with the easiest one.'], skipped:['No skips.','Keep it that way.'] }[tab];
-      $('#list').innerHTML = `<div class="empty"><b class="wide">${m[0]}</b>${m[1]}</div>`; return;
-    }
-    $('#list').innerHTML = items.map(q => {
-      const s = st(q.id), k = qStreak(q.id);
+      const m = { todo: n.done === list.length ? ['Day cleared.','Same again tomorrow.'] : ['Nothing left.','Check what you skipped.'],
+                  done:['Nothing yet.','Start with the bullet journal.'], skipped:['No skips.','Keep it that way.'] }[tab];
+      $('#list').innerHTML = `<div class="empty"><b class="wide">${m[0]}</b>${m[1]}</div>`;
+    } else $('#list').innerHTML = items.map(q => {
+      const s = st(q.id), k = isReal(t) ? qStreak(q.id) : 0, idx = list.indexOf(q);
+      let sub = q.sub;
+      if (q.id === 'run' && s === 'done'){ const r = runOn(t); if (r) sub = [r.t && fmtT(r.t), r.hr && r.hr + ' bpm', r.cad && r.cad + ' spm'].filter(Boolean).join(' · ') || sub; }
+      const media = q.video ? `<video class="vid" poster="${q.img}" autoplay muted loop playsinline disableremoteplayback aria-hidden="true"><source src="${q.video}" type="video/mp4"></video>`
+        : q.img ? `<div class="bg" style="background-image:url('${q.img}');background-position:${q.pos || '50% 50%'}"></div>`
+        : `<div class="bg art-${q.art}"></div>${q.wm ? `<div class="wm">${q.wm}</div>` : ''}`;
+      const isCam = q.mode === 'run' && s === 'todo';
       return `<div class="card ${s}" data-id="${q.id}" role="button" tabindex="0">
-        <div class="media">${q.video
-          ? `<video class="vid" poster="${q.img}" autoplay muted loop playsinline disableremoteplayback aria-hidden="true"><source src="${q.video}" type="video/mp4"></video>`
-          : `<div class="bg" style="background-image:url('${q.img}');background-position:${q.pos}"></div>`}<div class="shade"></div></div>
+        <div class="media">${media}<div class="shade"></div></div>
+        <div class="num">${String(idx).padStart(2,'0')}</div>
         <div class="time wide">${q.time}</div>
-        <div class="txt">
-          ${k ? `<div class="tag">${flame}${k} day${k>1?'s':''}</div>` : ''}
-          <h2 class="wide">${q.title}</h2><p>${q.sub}</p>
-        </div>
-        <button class="check" aria-label="${s==='todo'?'Mark done':'Undo'}">${tick}</button>
+        <div class="txt">${k ? `<div class="tag">${flame}${k} day${k>1?'s':''}</div>` : ''}<h2 class="wide">${q.title}</h2><p>${esc(sub)}</p></div>
+        <button class="check${isCam ? ' cam' : ''}" aria-label="${s==='todo' ? (isCam ? 'Add run screenshot' : 'Mark done') : 'Undo'}">${isCam ? cam : tick}</button>
       </div>`;
     }).join('');
+    paintNavFlame();
   }
+  function paintNavFlame(){ const t = today(), f = doneCount(t) / tasksFor(t).length; $('#navRect').setAttribute('y', 24 - 24*f); }
 
-  /* ---- actions ---- */
   function complete(id){
-    if (st(id) === 'done') return;
-    S.status[id] = 'done';
-    const s = S.streaks[id];
-    S.streaks[id] = (!s || diff(s.last, S.date) > 1) ? {count:1,last:S.date,prev:s||null}
-                  : s.last === S.date ? s : {count:s.count+1,last:S.date,prev:s};
-    let cleared = false;
-    if (QUESTS.every(q => st(q.id) === 'done') && S.lastClear !== S.date){
-      S.prevClear = {last:S.lastClear, streak:S.dayStreak};
-      S.dayStreak = S.lastClear && diff(S.lastClear, S.date) === 1 ? S.dayStreak + 1 : 1;
-      S.lastClear = S.date; cleared = true;
+    const t = today(); if (st(id) === 'done') return renderPage();
+    const wasCleared = cleared(t);
+    setSt(id, 'done');
+    const q = tasksFor(t).find(x => x.id === id);
+    if (!wasCleared && cleared(t)){
+      const n = streakNow();
+      flash(isReal(t) ? `<div class="clock wide">Day<br>cleared.</div><p>Day ${diff(START,t)+1} of ${GOAL_DAYS}. <b>${n} day${n>1?'s':''}</b> in a row.</p>`
+                      : `<div class="clock wide">Test<br>passed.</div><p>Doesn’t count. <b>Day 1 is ${short(START)}.</b></p>`, 2800);
+    } else {
+      const k = isReal(t) ? qStreak(id) : 0;
+      flash(`<div class="clock wide">Done.</div><p>${esc(q.title)}${k ? ` · <b>${k} day${k>1?'s':''}</b> streak` : isReal(t) ? '' : ' · test'}</p>`, 1300);
     }
-    save(); flash(id, cleared);
   }
   function undo(id){
-    if (st(id) === 'done'){
-      const s = S.streaks[id];
-      if (s && s.last === S.date){ if (s.prev) S.streaks[id] = s.prev; else delete S.streaks[id]; }
-      if (S.lastClear === S.date && S.prevClear){ S.lastClear = S.prevClear.last; S.dayStreak = S.prevClear.streak; }
-    }
-    delete S.status[id]; save(); render();
+    const t = today();
+    if (id === 'run'){ S.runs = S.runs.filter(r => !(r.date === t && r.src === 'manual')); idb.del(t).catch(()=>{}); }
+    setSt(id, 'todo'); render();
   }
-  function skip(id){
-    S.status[id] = 'skipped'; save(); closeSheet(); render();
-    toast('Skipped.', 'Undo', () => { delete S.status[id]; save(); render(); });
-  }
+  function skip(id){ setSt(id, 'skipped'); closeSheet(); render(); toast('Skipped.', 'Undo', () => { setSt(id, 'todo'); render(); }); }
 
-  /* ---- session ---- */
+  /* ================= session sheet ================= */
   const sheet = $('#sheet'); let current = null, iv = null, wake = null, H = {};
   const lock = async on => { try { if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); else if (!on && wake){ wake.release(); wake = null; } } catch(e){} };
-  const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
-
   function openSheet(id){
-    const q = QUESTS.find(x => x.id === id); current = q; H = {};
-    $('#sbg').style.backgroundImage = `url('${q.img}')`;
+    const q = tasksFor(today()).find(x => x.id === id); current = q; H = {};
+    const bg = $('#sbg'); bg.className = 'sbg' + (q.art ? ' art-' + q.art : ''); bg.style.backgroundImage = q.img ? `url('${q.img}')` : '';
     $('#sTitle').textContent = q.title; $('#sLead').textContent = q.sub;
-    sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false');
-    if (q.mode === 'timer') runPhases(q, q.phases, q.hint);
-    else if (q.mode === 'counter') counter(q);
-    else choice(q);
+    sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false'); sheet.scrollTop = 0;
+    ({ timer:() => runPhases(q, q.phases, q.hint), circuit:circuit, choice:choice, run:runForm, gym:gym, pages:pages, done:doneOnly })[q.mode](q);
   }
   function closeSheet(){ clearInterval(iv); iv = null; lock(false); sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); current = null; }
+  const finish = id => { closeSheet(); setTimeout(() => { complete(id); }, 250); };
 
   function runPhases(q, P, hint){
     let i = 0, left = P[0].s, end = 0, on = false;
     $('#stage').innerHTML = `<div class="plabel" id="pl"></div><div class="clock" id="clk"></div><div class="bar" id="bar"><i id="bi"></i></div><div class="hint" id="hint">${hint}</div>`;
     const paint = () => {
-      $('#clk').textContent = fmt(left);
+      $('#clk').textContent = fmtC(left);
       $('#bi').style.width = (1 - left / P[i].s) * 100 + '%';
       $('#bar').className = 'bar' + (P[i].ice ? ' ice' : '');
-      $('#pl').innerHTML = P.map((p,j) => j===i ? `<b>${p.label}${on?'':' · paused'}</b>` : j<i ? `<s>${p.label} ✓</s>` : `<span>${p.label} ${fmt(p.s)}</span>`).join('');
+      $('#pl').innerHTML = P.map((p,j) => j===i ? `<b>${p.label}${on?'':' · paused'}</b>` : j<i ? `<s>${p.label} ✓</s>` : `<span>${p.label} ${fmtC(p.s)}</span>`).join('');
     };
     const ctl = () => $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button>
       <button class="btn main" data-a="toggle">${on ? 'Pause' : left < P[i].s ? 'Resume' : 'Start'}</button>
@@ -352,7 +551,8 @@
         chime(); buzz([200,80,200]);
         if (i < P.length - 1){ i++; left = P[i].s; end = Date.now() + left*1000;
           if (P[i].label === 'Silence') $('#hint').textContent = 'Silence. No phone, no music. Eyes closed or out the window.';
-          if (P[i].ice) $('#hint').textContent = 'Cold now. Long breath out.'; }
+          else if (P[i].ice) $('#hint').textContent = 'Cold now. Long breath out.';
+          else $('#hint').textContent = hint; }
         else { clearInterval(iv); iv = null; lock(false); finish(q.id); return; }
       }
       paint();
@@ -365,16 +565,49 @@
     paint(); ctl();
   }
 
-  function counter(q){
-    let n = 0;
-    const show = () => `${n}<span style="color:rgba(255,255,255,.3)">/${q.target}</span>`;
-    $('#stage').innerHTML = `<div class="tap" id="tap"><div class="plabel"><b>Reps</b></div><div class="clock" id="clk">${show()}</div><div class="hint" style="margin-top:20px">${q.hint}</div></div>`;
+  function circuit(q){
+    let si = 0, n = 0;
+    $('#stage').innerHTML = `<div class="tap" id="tap"><div class="plabel"><b id="cName"></b></div><div class="clock" id="clk"></div><div class="hint" style="margin:18px 0">${q.hint}</div><div class="steps" id="steps"></div></div>`;
+    const paint = () => {
+      $('#cName').textContent = si < q.sets.length ? q.sets[si].n : 'Done';
+      $('#clk').innerHTML = si < q.sets.length ? `${n}<span style="color:rgba(255,255,255,.3)">/${q.sets[si].r}</span>` : '✓';
+      $('#steps').innerHTML = q.sets.map((x,j) => `<div class="${j<si?'ok':j===si?'on':''}"><span>${x.n}</span><span>${j<si ? x.r + ' ✓' : j===si ? n + ' / ' + x.r : x.r}</span></div>`).join('');
+    };
     $('#tap').addEventListener('pointerdown', e => {
-      e.preventDefault(); audio(); if (n >= q.target) return;
-      n++; buzz(20); blip(); $('#clk').innerHTML = show();
-      if (n >= q.target) setTimeout(() => finish(q.id), 300);
+      e.preventDefault(); audio(); if (si >= q.sets.length) return;
+      n++; buzz(20); blip();
+      if (n >= q.sets[si].r){ si++; n = 0; chime(); if (si >= q.sets.length) setTimeout(() => finish(q.id), 400); }
+      paint();
     });
-    $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button><button class="btn main" data-a="done">Did all ${q.target}</button>`;
+    $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button><button class="btn main" data-a="done">Did all three</button>`;
+    H.done = () => finish(q.id);
+    paint();
+  }
+
+  function gym(q){
+    let acc = 0, startAt = 0, on = false;
+    const cur = () => acc + (on ? (Date.now() - startAt)/1000 : 0);
+    $('#stage').innerHTML = `<div class="plabel"><b>${q.title} · full body</b><span id="gst">ready</span></div><div class="clock" id="clk">0:00</div><div class="hint">${q.hint}</div>`;
+    const paint = () => { $('#clk').textContent = fmtT(cur()); $('#gst').textContent = on ? 'running' : acc ? 'paused' : 'ready'; };
+    const ctl = () => $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button><button class="btn line" data-a="toggle">${on ? 'Pause' : acc ? 'Resume' : 'Start'}</button><button class="btn main" data-a="done">Done</button>`;
+    H.toggle = () => { audio(); if (on){ acc = cur(); on = false; clearInterval(iv); iv = null; lock(false); } else { startAt = Date.now(); on = true; iv = setInterval(paint, 500); lock(true); } paint(); ctl(); };
+    H.done = () => finish(q.id);
+    paint(); ctl();
+  }
+
+  function pages(q){
+    let n = 0;
+    $('#stage').innerHTML = `<div class="tap" id="tap"><div class="plabel"><b>Pages read</b></div><div class="clock" id="clk"></div><div class="hint" style="margin-top:18px">${q.hint} Tap for each page you finish.</div></div>`;
+    const paint = () => $('#clk').innerHTML = `${n}<span style="color:rgba(255,255,255,.3)">/${q.target}</span>`;
+    $('#tap').addEventListener('pointerdown', e => { e.preventDefault(); audio(); if (n >= q.target) return; n++; blip(); buzz(15); paint(); if (n >= q.target) setTimeout(() => finish(q.id), 400); });
+    $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button><button class="btn main" data-a="done">Finished all ${q.target}</button>`;
+    H.done = () => finish(q.id);
+    paint();
+  }
+
+  function doneOnly(q){
+    $('#stage').innerHTML = `<div class="hint" style="font-size:17px;color:rgba(255,255,255,.85)">${q.hint}</div>`;
+    $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button><button class="btn main" data-a="done">Done</button>`;
     H.done = () => finish(q.id);
   }
 
@@ -390,22 +623,50 @@
     });
   }
 
-  function finish(id){ closeSheet(); setTimeout(() => complete(id), 250); }
+  function runForm(q){
+    const t = today(), prev = runOn(t) || {}, sl = S.sleep[t] || {};
+    let shot = null;
+    $('#sLead').textContent = 'Upload today’s 5K screenshot from Garmin to tick it off.';
+    $('#stage').innerHTML = `
+      <label class="shot" id="shotBox"><input type="file" id="shotIn" accept="image/*"><div id="shotView">${cam.replace('<svg','<svg width="34" height="34"')}<div>Add screenshot</div><span>Required. Your Garmin 5K summary.</span></div></label>
+      <div class="fields">
+        <label>Time (mm:ss)<input id="fT" inputmode="numeric" placeholder="24:30" value="${prev.t ? fmtT(prev.t) : ''}"></label>
+        <label>Distance (km)<input id="fD" type="number" step="0.01" inputmode="decimal" value="${prev.dist || '5.00'}"></label>
+        <label>Avg heart rate<input id="fH" type="number" inputmode="numeric" placeholder="152" value="${prev.hr || ''}"></label>
+        <label>Avg cadence (spm)<input id="fC" type="number" inputmode="numeric" placeholder="172" value="${prev.cad || ''}"></label>
+        <label>Sleep last night (h)<input id="fSH" type="number" step="0.1" inputmode="decimal" placeholder="7.5" value="${sl.h ?? ''}"></label>
+        <label>Sleep score<input id="fSS" type="number" inputmode="numeric" placeholder="80" value="${sl.score ?? ''}"></label>
+      </div>
+      <div class="warn" id="fWarn"></div>
+      <div class="hint">Time, heart rate, cadence and sleep are optional, but they feed your Runner dashboard. Copy them off the same Garmin screen.</div>`;
+    $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button><button class="btn main" data-a="log" id="logBtn" disabled>Log run</button>`;
+    const showShot = src => { $('#shotView').innerHTML = `<img src="${src}" alt="Run screenshot">`; $('#shotBox').classList.add('has'); };
+    const check = () => { const d = num($('#fD').value); const okD = d == null || d >= 4.95; const okT = !$('#fT').value || parseT($('#fT').value);
+      $('#fWarn').textContent = !okD ? 'A 5K is 5 km. This run is short of it.' : !okT ? 'Time looks off. Use mm:ss, like 24:30.' : '';
+      $('#logBtn').disabled = !(shot && okD && okT); };
+    idb.get(t).then(v => { if (v && !shot){ shot = v; showShot(v); check(); } });
+    $('#shotIn').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
+      try { shot = await shrink(f); showShot(shot); } catch(err){ $('#fWarn').textContent = 'Couldn’t read that image. Try another screenshot.'; } check(); });
+    ['fT','fD'].forEach(id => $('#'+id).addEventListener('input', check));
+    H.log = async () => {
+      try { await idb.put(t, shot); } catch(e){ $('#fWarn').textContent = 'Couldn’t save the screenshot on this device.'; return; }
+      S.runs = S.runs.filter(r => !(r.date === t && r.src === 'manual'));
+      S.runs.push({ date:t, t:parseT($('#fT').value), dist:num($('#fD').value) || 5, hr:num($('#fH').value), cad:num($('#fC').value), src:'manual', shot:true });
+      const h = num($('#fSH').value), sc = num($('#fSS').value);
+      if (h != null || sc != null) S.sleep[t] = { ...(S.sleep[t] || {}), ...(h != null ? {h} : {}), ...(sc != null ? {score:sc} : {}) };
+      save(); finish('run');
+    };
+  }
 
   sheet.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
     if (b.dataset.a === 'skip') skip(current.id); else H[b.dataset.a]?.(); });
   $('#close').onclick = closeSheet;
 
-  /* ---- feedback ---- */
-  function flash(id, cleared){
-    const q = QUESTS.find(x => x.id === id), k = qStreak(id), f = $('#flash');
-    f.innerHTML = cleared
-      ? `<div class="clock wide">Day<br>cleared.</div><p>All four done. <b>${S.dayStreak} day${S.dayStreak>1?'s':''}</b> in a row.</p>`
-      : `<div class="clock wide">Done.</div><p>${q.title} · <b>${k} day${k>1?'s':''}</b> streak</p>`;
-    f.classList.add('show'); chime(true); buzz([40,30,80]);
-    let gone = false;
-    const hide = () => { if (gone) return; gone = true; f.classList.remove('show'); render(); };
-    f.onclick = hide; setTimeout(hide, cleared ? 2600 : 1400);
+  /* ================= feedback ================= */
+  function flash(html, ms){
+    const f = $('#flash'); $('#toast').classList.remove('show'); f.innerHTML = html; f.classList.add('show'); chime(true); buzz([40,30,80]);
+    let gone = false; const hide = () => { if (gone) return; gone = true; f.classList.remove('show'); renderPage(); };
+    f.onclick = hide; setTimeout(hide, ms);
   }
   let AC = null;
   const audio = () => { if (!AC) try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} AC?.resume?.(); };
@@ -417,34 +678,12 @@
   const buzz = p => { try { navigator.vibrate?.(p); } catch(e){} };
   let tt;
   function toast(msg, label, act){
-    const t = $('#toast'); t.innerHTML = `<span>${msg}</span>${label ? `<button>${label}</button>` : ''}`;
+    const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${label ? `<button>${label}</button>` : ''}`;
     if (label) t.querySelector('button').onclick = () => { act(); t.classList.remove('show'); };
     t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000);
   }
 
-  /* ---- events ---- */
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; render(); } });
-  $('#list').addEventListener('click', e => {
-    const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id; audio();
-    if (e.target.closest('.check')){
-      c.classList.add('leaving');
-      setTimeout(() => st(id) === 'todo' ? complete(id) : undo(id), 250);
-      return;
-    }
-    if (st(id) === 'skipped'){ delete S.status[id]; save(); render(); }
-    if (st(id) === 'done') return;
-    openSheet(id);
-  });
-  $('#list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('card')) e.target.click(); });
-  let armed = null;
-  $('#reset').addEventListener('click', e => {
-    if (armed){ clearTimeout(armed); armed = null; S = fresh(); save(); render(); e.target.textContent = 'Reset'; return; }
-    e.target.textContent = 'Tap again to wipe all';
-    armed = setTimeout(() => { armed = null; e.target.textContent = 'Reset'; }, 3000);
-  });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden){ if (rollover()) render(); if (S.page === 'Water') renderWater(); } });
-  setInterval(() => { if (rollover()) render(); }, 60000);
-  /* ---- water ---- */
+  /* ================= WATER ================= */
   const DRINKS = [
     { ml:100, name:'Sip', icon:'<path d="M12 4s5 5.6 5 9a5 5 0 0 1-10 0c0-3.4 5-9 5-9z"/>' },
     { ml:250, name:'Glass', icon:'<path d="M6 3h12l-1.6 18H7.6z"/><path d="M6.8 10h10.4"/>' },
@@ -452,20 +691,16 @@
     { ml:1000, name:'Large bottle', icon:'<path d="M9.5 2h5v2.5L17.5 8v14h-11V8l3-3.5z"/><path d="M6.5 11h11M6.5 17h11"/>' },
   ];
   const GOALS = [1500,2000,2500,3000,3500,4000];
-  S.water ||= { goal:2000, days:{} };
   const W = S.water;
   const lit = ml => String(Math.round(ml/10)/100);
   const fmtL = ml => ml >= 1000 ? lit(ml) + ' L' : ml + ' ml';
-  const dayList = d => W.days[d] || [];
-  const dayTotal = d => dayList(d).reduce((a,x) => a + x.ml, 0);
+  const dayTotal = d => (W.days[d] || []).reduce((a,x) => a + x.ml, 0);
   const RC = 2*Math.PI*140;
-  $('#wFill').style.strokeDasharray = RC;
-  $('#wFill').style.strokeDashoffset = RC;
+  $('#wFill').style.strokeDasharray = RC; $('#wFill').style.strokeDashoffset = RC;
   $('#adds').innerHTML = DRINKS.map(d => `<button class="add" data-ml="${d.ml}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${d.icon}</svg><div><b>${fmtL(d.ml)}</b><span>${d.name}</span></div></button>`).join('');
-
   function renderWater(){
-    const t = today(), tot = dayTotal(t), pct = Math.min(1, tot / W.goal), list = dayList(t);
-    $('#wSub').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    const t = today(), tot = dayTotal(t), pct = Math.min(1, tot / W.goal), list = W.days[t] || [];
+    $('#wSub').textContent = parseD(t).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
     $('#goalV').textContent = fmtL(W.goal);
     $('#wAmt').innerHTML = tot >= 1000 ? `${lit(tot)}<small>L</small>` : `${tot}<small>ml</small>`;
     $('#wOf').textContent = tot >= W.goal ? `Goal hit · ${Math.round(tot / W.goal * 100)}%` : `${fmtL(W.goal - tot)} to go · ${Math.round(pct*100)}%`;
@@ -473,39 +708,295 @@
     $('#ring').classList.toggle('full', tot >= W.goal);
     $('#wCount').textContent = list.length ? `${list.length} drink${list.length>1?'s':''} today` : 'Nothing logged yet';
     $('#wUndo').disabled = !list.length;
-    const days = Array.from({length:7}, (_,i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
-    const max = Math.max(W.goal, ...days.map(d => dayTotal(today(d))));
-    $('#week').innerHTML = days.map((d,i) => { const v = dayTotal(today(d));
-      return `<div class="${i===6?'today':''}"><i class="${v>=W.goal?'hit':v?'some':''}" style="height:${Math.max(2, v/max*80)}px" title="${fmtL(v)}"></i><span>${d.toLocaleDateString(undefined,{weekday:'narrow'})}</span></div>`; }).join('');
+    const days = Array.from({length:7}, (_,i) => addD(t, i - 6));
+    const max = Math.max(W.goal, ...days.map(dayTotal));
+    $('#week').innerHTML = days.map((d,i) => { const v = dayTotal(d);
+      return `<div class="${i===6?'today':''}"><i class="${v>=W.goal?'hit':v?'some':''}" style="height:${Math.max(2, v/max*80)}px"></i><span>${parseD(d).toLocaleDateString(undefined,{weekday:'narrow'})}</span></div>`; }).join('');
     $('#logH').hidden = !list.length;
-    $('#log').innerHTML = list.slice().reverse().map(x => `<li><b>${fmtL(x.ml)}</b><span>${new Date(x.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></li>`).join('');
+    $('#wLog').innerHTML = list.slice().reverse().map(x => `<li><b>${fmtL(x.ml)}</b><span>${new Date(x.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></li>`).join('');
   }
   $('#adds').addEventListener('click', e => {
     const b = e.target.closest('[data-ml]'); if (!b) return; audio();
     const t = today(), before = dayTotal(t), ml = +b.dataset.ml;
     (W.days[t] ||= []).push({ t:Date.now(), ml });
-    const keys = Object.keys(W.days).sort(); while (keys.length > 60) delete W.days[keys.shift()];
+    const keys = Object.keys(W.days).sort(); while (keys.length > 400) delete W.days[keys.shift()];
     save(); buzz(25); blip(); renderWater();
-    if (before < W.goal && before + ml >= W.goal){
-      const f = $('#flash'); f.innerHTML = `<div class="clock wide">Goal<br>hit.</div><p><b>${fmtL(before + ml)}</b> today.</p>`;
-      $('#toast').classList.remove('show'); f.classList.add('show'); chime(true); buzz([40,30,80]);
-      const hide = () => f.classList.remove('show'); f.onclick = hide; setTimeout(hide, 1800);
-    } else toast(`+${fmtL(ml)}`);
+    if (before < W.goal && before + ml >= W.goal) flash(`<div class="clock wide">Goal<br>hit.</div><p><b>${fmtL(before + ml)}</b> today.</p>`, 1800);
+    else toast(`+${fmtL(ml)}`);
   });
   $('#wUndo').addEventListener('click', () => { const l = W.days[today()]; if (l && l.length){ const x = l.pop(); save(); renderWater(); toast(`Removed ${fmtL(x.ml)}`); } });
   $('#goal').addEventListener('click', () => { W.goal = GOALS[(GOALS.indexOf(W.goal) + 1) % GOALS.length]; save(); renderWater(); });
 
-  /* ---- pages ---- */
+  /* ================= STREAK ================= */
+  const MILES = [7,14,21,30,50,66,100,150,200,250,300,365];
+  function renderStreak(){
+    const t = today(), n = streakNow(), s = stats(), f = doneCount(t) / tasksFor(t).length;
+    $('#fRect').setAttribute('y', 24 - 24*f);
+    $('#sNum').textContent = n;
+    $('#sLab').textContent = !isReal(t) ? `Starts ${short(START)}. Today: ${doneCount(t)} of ${tasksFor(t).length} done (${t === TEST ? 'test day' : 'preview'}).`
+      : `day${n===1?'':'s'} in a row · today ${doneCount(t)} of ${tasksFor(t).length} done`;
+    const next = MILES.find(m => m > n) || 365, prevM = [...MILES].reverse().find(m => m <= n) || 0;
+    $('#mLab').textContent = n >= 365 ? 'Challenge complete' : `Next milestone`;
+    $('#mVal').textContent = n >= 365 ? '365 / 365' : `${n} / ${next} days`;
+    $('#mBar').style.width = (n >= 365 ? 100 : Math.min(100, (n - prevM) / (next - prevM) * 100)) + '%';
+    $('#sTiles').innerHTML = [
+      [s.best, 'Best streak'], [s.clearedN, 'Days cleared'], [s.missed, 'Days missed'], [Math.min(GOAL_DAYS, Math.max(0, GOAL_DAYS - s.elapsed)), 'Days to go']
+    ].map(([v,l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+    let g = '';
+    for (let k = 0; k < GOAL_DAYS; k++){
+      const d = addD(START, k), past = diff(d, t) >= 0;
+      let c = ''; if (past){ c = cleared(d) ? 'c' : doneCount(d) ? 'p' : d === t ? '' : 'm'; }
+      g += `<i class="${c}${d===t?' t':''}" title="${short(d)}"></i>`;
+    }
+    $('#grid').innerHTML = g;
+  }
+
+  /* ================= DASHBOARD ================= */
+  const pace = r => r.t && r.dist ? r.t / r.dist : null;            // s per km
+  const t5k = r => r.t && r.dist >= 4.9 && r.dist <= 5.6 ? r.t * 5 / r.dist : null;
+  const eff = r => r.t && r.dist && r.hr ? (r.dist*1000 / (r.t/60)) / r.hr : null;   // meters per beat
+  const fmtP = s => fmtT(s) + '/km';
+  function runsByDate(){ const m = {}; S.runs.forEach(r => { const clean = Object.fromEntries(Object.entries(r).filter(([,v]) => v != null));
+      m[r.date] = r.src === 'manual' ? { ...m[r.date], ...clean } : { ...clean, ...m[r.date] }; });
+    return Object.values(m).sort((a,b) => a.date < b.date ? -1 : 1); }
+  const avg = a => a.length ? a.reduce((x,y) => x + y, 0) / a.length : null;
+
+  const tip = $('#tip');
+  function showTip(e, html){ tip.innerHTML = html; tip.style.display = 'block';
+    const x = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, e.clientX - tip.offsetWidth/2)); tip.style.left = x + 'px'; tip.style.top = (e.clientY - 44) + 'px'; }
+  const hideTip = () => tip.style.display = 'none';
+
+  const charts = {};
+  function chart(id, draw){ const el = $('#' + id); charts[id] = () => { if (el.clientWidth) draw(el); };
+    if (!el._ro){ el._ro = new ResizeObserver(() => charts[id]()); el._ro.observe(el); } charts[id](); }
+  function none(el, msg){ el.innerHTML = `<div class="none">${msg}</div>`; }
+  function ticks(min, max, n=3){ const step = (max - min) / n; return Array.from({length:n+1}, (_,i) => min + step*i); }
+
+  // Line chart. pts: [{d:'YYYY-MM-DD', y, tip}]
+  function lineChart(el, pts, o){
+    if (pts.length < 2){ none(el, o.empty); return; }
+    const Wd = el.clientWidth, Ht = el.clientHeight, L = 44, R = 12, T = 10, B = 22;
+    const xs = pts.map(p => parseD(p.d).getTime()), ys = pts.map(p => p.y);
+    let y0 = Math.min(...ys, o.band ? o.band[0] : Infinity), y1 = Math.max(...ys, o.band ? o.band[1] : -Infinity); const pad = (y1 - y0) * .12 || 1; y0 -= pad; y1 += pad;
+    const x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const X = v => L + (x1 === x0 ? (Wd-L-R)/2 : (v - x0) / (x1 - x0) * (Wd - L - R));
+    const Y = v => T + (1 - (v - y0) / (y1 - y0)) * (Ht - T - B);
+    let s = '';
+    if (o.band) s += `<rect x="${L}" y="${Y(o.band[1])}" width="${Wd-L-R}" height="${Y(o.band[0]) - Y(o.band[1])}" fill="#9fd6ff" opacity=".08"/>`;
+    ticks(y0, y1).forEach(v => s += `<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#161616"/><text x="${L-8}" y="${Y(v)+4}" fill="#555" font-size="11" text-anchor="end">${o.fmt(v)}</text>`);
+    s += `<text x="${L}" y="${Ht-4}" fill="#555" font-size="11">${short(pts[0].d)}</text><text x="${Wd-R}" y="${Ht-4}" fill="#555" font-size="11" text-anchor="end">${short(pts[pts.length-1].d)}</text>`;
+    s += `<path d="${pts.map((p,i) => (i?'L':'M') + X(xs[i]) + ' ' + Y(p.y)).join('')}" fill="none" stroke="#9fd6ff" stroke-width="2" stroke-linejoin="round"/>`;
+    if (pts.length <= 60) pts.forEach((p,i) => s += `<circle cx="${X(xs[i])}" cy="${Y(p.y)}" r="4" fill="#9fd6ff" stroke="#000" stroke-width="2"/>`);
+    const lp = pts[pts.length-1]; s += `<text x="${X(xs[xs.length-1]) - 6}" y="${Y(lp.y) - 10}" fill="#fff" font-size="12" font-weight="700" text-anchor="end">${o.fmt(lp.y)}</text>`;
+    s += `<line class="cx" y1="${T}" y2="${Ht-B}" stroke="#fff" stroke-width="1" opacity="0"/><circle class="cp" r="5" fill="#fff" opacity="0"/><rect x="0" y="0" width="${Wd}" height="${Ht}" fill="transparent" class="hit"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}">${s}</svg>`;
+    const hit = el.querySelector('.hit'), cx = el.querySelector('.cx'), cp = el.querySelector('.cp');
+    const move = e => { const r = el.getBoundingClientRect(), mx = e.clientX - r.left; let bi = 0, bd = 1e9; xs.forEach((v,i) => { const dd = Math.abs(X(v) - mx); if (dd < bd){ bd = dd; bi = i; } });
+      const px = X(xs[bi]), py = Y(pts[bi].y); cx.setAttribute('x1', px); cx.setAttribute('x2', px); cx.setAttribute('opacity', .3); cp.setAttribute('cx', px); cp.setAttribute('cy', py); cp.setAttribute('opacity', 1);
+      showTip(e, `${short(pts[bi].d)} · ${pts[bi].tip}`); };
+    hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+    hit.addEventListener('pointerleave', () => { hideTip(); cx.setAttribute('opacity',0); cp.setAttribute('opacity',0); });
+  }
+
+  // Scatter. pts: [{x, y, tip, age (0 old .. 1 new)}]
+  function scatter(el, pts, o){
+    if (pts.length < 3){ none(el, o.empty); return; }
+    const Wd = el.clientWidth, Ht = el.clientHeight, L = 48, R = 12, T = 10, B = 34;
+    const xv = pts.map(p => p.x), yv = pts.map(p => p.y);
+    let x0 = Math.min(...xv), x1 = Math.max(...xv), y0 = Math.min(...yv), y1 = Math.max(...yv);
+    const px = (x1 - x0) * .1 || 1, py = (y1 - y0) * .12 || 1; x0 -= px; x1 += px; y0 -= py; y1 += py;
+    const X = v => L + (v - x0) / (x1 - x0) * (Wd - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (Ht - T - B);
+    let s = '';
+    ticks(y0, y1).forEach(v => s += `<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#161616"/><text x="${L-8}" y="${Y(v)+4}" fill="#555" font-size="11" text-anchor="end">${o.fy(v)}</text>`);
+    ticks(x0, x1).forEach(v => s += `<text x="${X(v)}" y="${Ht-18}" fill="#555" font-size="11" text-anchor="middle">${o.fx(v)}</text>`);
+    s += `<text x="${(L+Wd-R)/2}" y="${Ht-2}" fill="#777" font-size="11" text-anchor="middle">${o.xl}</text>`;
+    pts.forEach(p => s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="#9fd6ff" fill-opacity="${.25 + .75*p.age}" stroke="#000" stroke-width="2"/>`);
+    s += `<rect x="0" y="0" width="${Wd}" height="${Ht}" fill="transparent" class="hit"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}">${s}</svg>`;
+    const hit = el.querySelector('.hit');
+    const move = e => { const r = el.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let bi = -1, bd = 900;
+      pts.forEach((p,i) => { const dd = (X(p.x)-mx)**2 + (Y(p.y)-my)**2; if (dd < bd){ bd = dd; bi = i; } }); bi < 0 ? hideTip() : showTip(e, pts[bi].tip); };
+    hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move); hit.addEventListener('pointerleave', hideTip);
+  }
+
+  // Bars. pts: [{d, y, tip}]
+  function bars(el, pts, o){
+    if (!pts.length){ none(el, o.empty); return; }
+    const Wd = el.clientWidth, Ht = el.clientHeight, L = 36, R = 8, T = 10, B = 22;
+    const y1 = Math.max(o.ref * 1.25, ...pts.map(p => p.y)), Y = v => T + (1 - v / y1) * (Ht - T - B);
+    const bw = (Wd - L - R) / pts.length, gap = Math.min(2, bw * .2);
+    let s = '';
+    ticks(0, y1).forEach(v => s += `<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#161616"/><text x="${L-6}" y="${Y(v)+4}" fill="#555" font-size="11" text-anchor="end">${Math.round(v)}h</text>`);
+    pts.forEach((p,i) => s += `<rect x="${L + i*bw + gap/2}" y="${Y(p.y)}" width="${Math.max(1, bw - gap)}" height="${Y(0) - Y(p.y)}" fill="#9fd6ff" fill-opacity="${p.y >= o.ref ? 1 : .45}"/>`);
+    s += `<line x1="${L}" x2="${Wd-R}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="#fff" stroke-dasharray="3 3" opacity=".5"/><text x="${Wd-R}" y="${Y(o.ref)-5}" fill="#aaa" font-size="11" text-anchor="end">${o.ref}h</text>`;
+    s += `<text x="${L}" y="${Ht-4}" fill="#555" font-size="11">${short(pts[0].d)}</text><text x="${Wd-R}" y="${Ht-4}" fill="#555" font-size="11" text-anchor="end">${short(pts[pts.length-1].d)}</text>`;
+    s += `<rect x="0" y="0" width="${Wd}" height="${Ht}" fill="transparent" class="hit"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}">${s}</svg>`;
+    const hit = el.querySelector('.hit');
+    const move = e => { const r = el.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - L) / bw); if (i < 0 || i >= pts.length) return hideTip(); showTip(e, `${short(pts[i].d)} · ${pts[i].tip}`); };
+    hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move); hit.addEventListener('pointerleave', hideTip);
+  }
+
+  function delta(cur, prev, betterLow, fmt){
+    if (cur == null || prev == null) return '';
+    const d = cur - prev; if (Math.abs(d) < 1e-9) return '<em class="bad">no change</em>';
+    const good = betterLow ? d < 0 : d > 0;
+    return `<em class="${good?'good':'bad'}">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}</em>`;
+  }
+
+  function renderDash(){
+    const R = runsByDate(), s = stats(), t = today();
+    const fives = R.filter(r => t5k(r));
+    const best = fives.length ? Math.min(...fives.map(t5k)) : null;
+    const last = fives[fives.length-1], prev = fives[fives.length-2];
+    const cads = R.filter(r => r.cad), effs = R.filter(r => eff(r));
+    const c7 = avg(cads.slice(-7).map(r => r.cad)), c7p = avg(cads.slice(-14,-7).map(r => r.cad));
+    const e7 = avg(effs.slice(-7).map(eff)), e7p = avg(effs.slice(-14,-7).map(eff));
+    const runDays = R.filter(r => isReal(r.date) && diff(r.date, t) >= 0).length;
+    $('#dSub').textContent = `${R.length} run${R.length===1?'':'s'} logged · ${isReal(t) ? `day ${diff(START,t)+1} of ${GOAL_DAYS}` : `starts ${short(START)}`}`;
+    $('#dTiles').innerHTML = [
+      [best ? fmtT(best) : '—', 'Best 5K', ''],
+      [last ? fmtT(t5k(last)) : '—', 'Last 5K', delta(last && t5k(last), prev && t5k(prev), true, v => fmtT(v))],
+      [c7 ? Math.round(c7) : '—', 'Cadence, 7-run avg', delta(c7, c7p, false, v => v.toFixed(1) + ' spm')],
+      [e7 ? e7.toFixed(2) : '—', 'Meters/beat, 7-run avg', delta(e7, e7p, false, v => v.toFixed(2))],
+      [s.elapsed ? `${runDays}/${s.elapsed}` : '—', 'Run days since Dec 10', ''],
+      [s.missed, 'Days missed (any task)', ''],
+    ].map(([v,l,d]) => `<div class="tile"><b>${v}</b><span>${l}</span>${d}</div>`).join('');
+
+    if (fives.length >= 2){ const f = t5k(fives[0]), l = t5k(last); $('#cap5k').textContent = `Lower is better. ${l < f ? `${fmtT(f - l)} faster than` : l > f ? `${fmtT(l - f)} slower than` : 'Same as'} your first logged 5K.`; }
+    chart('f5k', el => lineChart(el, fives.map(r => ({ d:r.date, y:t5k(r)/60, tip:`${fmtT(t5k(r))} · ${fmtP(pace(r))}` })),
+      { fmt: v => fmtT(v*60), empty:'Log two 5Ks to see the trend.' }));
+    chart('fEff', el => lineChart(el, effs.map(r => ({ d:r.date, y:eff(r), tip:`${eff(r).toFixed(2)} m/beat · ${fmtP(pace(r))} at ${r.hr} bpm` })),
+      { fmt: v => v.toFixed(2), empty:'Needs time and average heart rate on two runs.' }));
+    const phr = R.filter(r => r.hr && pace(r));
+    chart('fPHR', el => scatter(el, phr.map((r,i) => ({ x:r.hr, y:pace(r)/60, age: phr.length > 1 ? i/(phr.length-1) : 1, tip:`${short(r.date)} · ${fmtP(pace(r))} at ${r.hr} bpm` })),
+      { fx: v => Math.round(v), fy: v => fmtT(v*60), xl:'Average heart rate (bpm) →', empty:'Needs time and heart rate on three runs.' }));
+    chart('fCad', el => lineChart(el, cads.map(r => ({ d:r.date, y:r.cad, tip:`${r.cad} spm` })), { fmt: v => Math.round(v), band:[170,180], empty:'Log cadence on two runs.' }));
+    const nights = Array.from({length:30}, (_,i) => addD(t, i - 29)).filter(d => S.sleep[d] && S.sleep[d].h).map(d => ({ d, y:S.sleep[d].h, tip:`${S.sleep[d].h} h${S.sleep[d].score ? ' · score ' + S.sleep[d].score : ''}` }));
+    if (nights.length) $('#capSleep').textContent = `Hours slept, last 30 nights. Average ${avg(nights.map(n => n.y)).toFixed(1)} h. Faded bars are under 7 h.`;
+    chart('fSleep', el => bars(el, nights, { ref:7, empty:'Log sleep below, or import it from Garmin.' }));
+    const pairs = fives.filter(r => S.sleep[r.date] && S.sleep[r.date].h).map(r => ({ x:S.sleep[r.date].h, y:t5k(r)/60, r }));
+    if (pairs.length >= 5){
+      const mx = avg(pairs.map(p => p.x)), my = avg(pairs.map(p => p.y));
+      const sxy = pairs.reduce((a,p) => a + (p.x-mx)*(p.y-my), 0), sxx = pairs.reduce((a,p) => a + (p.x-mx)**2, 0), syy = pairs.reduce((a,p) => a + (p.y-my)**2, 0);
+      const slope = sxx ? sxy / sxx * 60 : 0, r = sxx && syy ? sxy / Math.sqrt(sxx*syy) : 0;
+      const strength = Math.abs(r) < .2 ? 'no clear link yet' : Math.abs(r) < .5 ? 'a weak link' : 'a clear link';
+      $('#capSR').textContent = `${pairs.length} runs with sleep logged: ${strength} (r = ${r.toFixed(2)}). ${Math.abs(r) >= .2 ? `Each extra hour of sleep goes with a ${fmtT(Math.abs(slope))} ${slope < 0 ? 'faster' : 'slower'} 5K.` : ''}`;
+    }
+    chart('fSR', el => scatter(el, pairs.map((p,i) => ({ x:p.x, y:p.y, age: pairs.length > 1 ? i/(pairs.length-1) : 1, tip:`${short(p.r.date)} · ${p.x} h sleep → ${fmtT(p.y*60)}` })),
+      { fx: v => v.toFixed(1) + 'h', fy: v => fmtT(v*60), xl:'Sleep the night before (hours) →', empty:'Needs sleep and a 5K time on three mornings.' }));
+
+    const rows = R.slice().reverse().slice(0, 60);
+    $('#runLog').innerHTML = rows.length ? rows.map(r => `<li data-shot="${r.shot ? r.date : ''}">${r.shot ? `<img class="thumb" data-d="${r.date}" alt="">` : ''}<b style="flex:1">${short(r.date)}${r.t ? ' · ' + fmtT(r.t) : ''}</b><span>${[r.dist && r.dist.toFixed(2) + ' km', r.hr && r.hr + ' bpm', r.cad && r.cad + ' spm'].filter(Boolean).join(' · ')}${r.src === 'garmin' ? ' · Garmin' : ''}</span></li>`).join('')
+      : '<li><span>No runs yet. Log today’s 5K from its card, or import from Garmin.</span></li>';
+    $('#runLog').querySelectorAll('img.thumb').forEach(img => idb.get(img.dataset.d).then(v => { if (v) img.src = v; }));
+  }
+  $('#runLog').addEventListener('click', e => { const li = e.target.closest('li[data-shot]'); if (!li || !li.dataset.shot) return;
+    idb.get(li.dataset.shot).then(v => { if (v){ $('#viewImg').src = v; $('#viewer').classList.add('show'); } }); });
+  $('#viewer').onclick = () => $('#viewer').classList.remove('show');
+
+  $('#sleepForm').addEventListener('submit', e => { e.preventDefault(); const h = num($('#slH').value), sc = num($('#slS').value);
+    if (h == null && sc == null) return toast('Enter hours or a score.');
+    const t = today(); S.sleep[t] = { ...(S.sleep[t] || {}), ...(h != null ? {h} : {}), ...(sc != null ? {score:sc} : {}) };
+    save(); $('#slH').value = ''; $('#slS').value = ''; toast('Sleep saved.'); renderDash(); });
+
+  /* ---- CSV import ---- */
+  function csv(text){
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < text.length; i++){ const c = text[i];
+      if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true; else if (c === ','){ row.push(f); f = ''; } else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += c; }
+    if (f || row.length){ row.push(f); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim()));
+  }
+  function toDate(v){
+    if (!v) return null; v = v.trim();
+    let m = v.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    const d = new Date(v); if (isNaN(d)) return null;
+    if (d.getFullYear() < 2015){ d.setFullYear(new Date().getFullYear()); if (d > new Date()) d.setFullYear(d.getFullYear() - 1); }
+    return ymd(d);
+  }
+  const col = (h, ...names) => { for (const n of names){ const i = h.findIndex(x => x === n); if (i >= 0) return i; } for (const n of names){ const i = h.findIndex(x => x.includes(n)); if (i >= 0) return i; } return -1; };
+  async function importActs(file){
+    const rows = csv(await file.text()); if (rows.length < 2) return toast('That file is empty.');
+    const h = rows[0].map(x => x.trim().toLowerCase().replace(/^﻿/,''));
+    const iType = col(h,'activity type'), iDate = col(h,'date','start time'), iDist = col(h,'distance'), iTime = col(h,'time','elapsed time','moving time','duration'),
+          iHR = col(h,'avg hr','average heart rate'), iCad = col(h,'avg run cadence','average run cadence','avg cadence');
+    if (iDate < 0 || iDist < 0 || iTime < 0) return toast('Not a Garmin activities CSV (no date, distance or time).');
+    let list = rows.slice(1).filter(r => iType < 0 || /run/i.test(r[iType] || ''))
+      .map(r => ({ date:toDate(r[iDate]), dist:num(r[iDist]), t:parseT(r[iTime]), hr:iHR >= 0 ? num(r[iHR]) : null, cad:iCad >= 0 ? num(r[iCad]) : null, src:'garmin' }))
+      .filter(r => r.date && r.dist && r.t);
+    const miles = list.length && avg(list.map(r => r.dist)) < 4 && list.filter(r => r.dist > 3 && r.dist < 3.3).length >= list.length / 2;
+    if (miles) list.forEach(r => r.dist = +(r.dist * 1.60934).toFixed(2));
+    let added = 0;
+    list.forEach(r => { if (!S.runs.some(x => x.date === r.date && x.t && Math.abs(x.t - r.t) < 5)){ S.runs.push(r); added++; } });
+    save(); toast(`${added} run${added===1?'':'s'} imported${miles ? ' (converted from miles)' : ''}.`); renderDash();
+  }
+  async function importSleep(file){
+    const rows = csv(await file.text()); if (rows.length < 2) return toast('That file is empty.');
+    const h = rows[0].map(x => x.trim().toLowerCase().replace(/^﻿/,''));
+    const iScore = col(h,'score','sleep score'), iDur = col(h,'duration','total sleep','sleep duration'), iRhr = col(h,'resting heart rate'), iHrv = col(h,'hrv');
+    const iDate = (() => { const i = col(h,'date','calendar date'); return i >= 0 ? i : 0; })();
+    let added = 0;
+    rows.slice(1).forEach(r => {
+      const d = toDate(r[iDate]); if (!d) return;
+      let hrs = null; const dv = iDur >= 0 ? (r[iDur] || '') : '';
+      const m = dv.match(/(\d+)\s*h(?:\s*(\d+)\s*m)?/i); if (m) hrs = +m[1] + (+m[2] || 0)/60; else if (/^\d+:\d+/.test(dv)) hrs = parseT(dv)/3600; else if (num(dv)) hrs = num(dv) > 24 ? num(dv)/60 : num(dv);
+      const e = { ...(hrs ? {h:+hrs.toFixed(2)} : {}), ...(iScore >= 0 && num(r[iScore]) != null ? {score:num(r[iScore])} : {}),
+                  ...(iRhr >= 0 && num(r[iRhr]) != null ? {rhr:num(r[iRhr])} : {}), ...(iHrv >= 0 && num(r[iHrv]) != null ? {hrv:num(r[iHrv])} : {}) };
+      if (Object.keys(e).length){ S.sleep[d] = { ...(S.sleep[d] || {}), ...e }; added++; }
+    });
+    save(); toast(added ? `${added} night${added===1?'':'s'} of sleep imported.` : 'Couldn’t find sleep data in that file.'); renderDash();
+  }
+  $('#impAct').addEventListener('change', e => { const f = e.target.files[0]; if (f) importActs(f).catch(() => toast('Couldn’t read that file.')); e.target.value = ''; });
+  $('#impSleep').addEventListener('change', e => { const f = e.target.files[0]; if (f) importSleep(f).catch(() => toast('Couldn’t read that file.')); e.target.value = ''; });
+
+  /* ---- backup ---- */
+  $('#expBtn').addEventListener('click', async () => {
+    const shots = {}; for (const r of S.runs.filter(r => r.shot)){ const v = await idb.get(r.date); if (v) shots[r.date] = v; }
+    const blob = new Blob([JSON.stringify({ v:2, exported:new Date().toISOString(), state:S, shots })], { type:'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `locked-in-backup-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    toast('Backup downloaded.');
+  });
+  $('#impBak').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const j = JSON.parse(await f.text()); if (!j.state || !j.state.log) throw 0;
+      S = j.state; save(); for (const [d,v] of Object.entries(j.shots || {})) await idb.put(d, v); toast('Backup restored.'); setTimeout(() => location.reload(), 600);
+    } catch(err){ toast('That isn’t a Locked In backup.'); } });
+
+  /* ================= pages + events ================= */
+  function renderPage(){ ({ Today:render, Water:renderWater, Streak:renderStreak, Dash:renderDash })[S.page || 'Today'](); paintNavFlame(); }
   function showPage(name){
     document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page' + name);
-    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.page === name));
-    S.page = name; save(); scrollTo(0,0);
-    if (name === 'Water') renderWater(); else render();
+    document.querySelectorAll('#fab button').forEach(b => b.classList.toggle('on', b.dataset.page === name));
+    S.page = name; save(); scrollTo(0,0); hideTip(); renderPage();
   }
-  $('#tabbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
+  $('#fab').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; render(); } });
+  $('#list').addEventListener('click', e => {
+    const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id; audio();
+    if (e.target.closest('.check')){
+      if (id === 'run' && st(id) === 'todo') return openSheet('run');
+      c.classList.add('leaving');
+      setTimeout(() => st(id) === 'todo' ? complete(id) : undo(id), 250);
+      return;
+    }
+    if (st(id) === 'skipped'){ setSt(id, 'todo'); render(); }
+    if (st(id) === 'done' && id !== 'run') return;
+    openSheet(id);
+  });
+  $('#list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('card')) e.target.click(); });
+  let armed = null;
+  $('#reset').addEventListener('click', e => {
+    if (armed){ clearTimeout(armed); armed = null; const w = S.water; S = fresh(); S.water = w; save(); render(); e.target.textContent = 'Reset all'; toast('Tasks, runs and sleep wiped. Water kept.'); return; }
+    e.target.textContent = 'Tap again to wipe tasks, runs, sleep';
+    armed = setTimeout(() => { armed = null; e.target.textContent = 'Reset all'; }, 3000);
+  });
+  let lastDay = today();
+  const tickDay = () => { if (today() !== lastDay){ lastDay = today(); renderPage(); } };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden){ tickDay(); renderPage(); } });
+  setInterval(tickDay, 60000);
 
-  render();
-  if (S.page === 'Water') showPage('Water');
+  showPage(['Today','Water','Streak','Dash'].includes(S.page) ? S.page : 'Today');
 }
 </script>
 </body>
