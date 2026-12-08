@@ -355,6 +355,7 @@
     <div class="cap" id="syncInfo" style="font-size:13px;color:#bbb;line-height:1.5">Connecting…</div>
     <div class="tool" style="flex-direction:column;align-items:flex-start;gap:8px">Your sync key<span id="syncKey" style="word-break:break-all;user-select:all;-webkit-user-select:all;font-family:ui-monospace,monospace;color:#fff"></span>
       <button id="copyKey" style="text-decoration:underline;font-size:13px">Copy key</button></div>
+    <a class="tool" id="nightLink" href="night/" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">Set up the night app<span>Shadow · shares your Don’ts</span></a>
     <form id="linkForm" class="sleepform" style="grid-template-columns:1fr auto;padding:0"><label>New phone? Paste your key<input id="linkIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="li_…"></label><button type="submit">Link</button></form>
   </div>
   <details class="how"><summary>Keep your key safe</summary>Save the key in Notes or a password manager now. It’s the only way to load your data on a new phone. Anyone with the key can read your data, so don’t post it. The cloud also keeps one snapshot a day, so a bad sync can be rolled back.</details>
@@ -1235,6 +1236,7 @@
       : sync.err ? 'Couldn’t reach the cloud. Retrying automatically.'
       : sync.at ? `Synced ${Math.round((Date.now() - sync.at) / 60000) < 1 ? 'just now' : Math.round((Date.now() - sync.at) / 60000) + ' min ago'}. Every change is backed up.` : 'Connecting…';
     $('#syncKey').textContent = syncKey();
+    $('#nightLink').href = 'night/#k=' + syncKey();
   }
   $('#copyKey').addEventListener('click', async () => { try { await navigator.clipboard.writeText(syncKey()); toast('Sync key copied. Paste it into Notes.'); } catch(e){ toast('Press and hold the key to copy it.'); } });
   $('#linkForm').addEventListener('submit', async e => { e.preventDefault(); const k = $('#linkIn').value.trim();
@@ -1243,6 +1245,7 @@
       localStorage.setItem(KKEY, k); localStorage.removeItem(UPKEY); S.updatedAt = 0; toast('Linked. Loading your data…'); cloudPull(true);
     } catch(err){ toast('Couldn’t reach the cloud. Try again.'); } });
   window.addEventListener('online', cloudLater);
+  window.addEventListener('storage', e => { if (e.key === KEY && !current) location.reload(); });
 
   /* ================= pages + events ================= */
   function renderPage(){ ({ Today:render, Water:renderWater, Streak:renderStreak, Dash:renderDash, Habits:renderHabits })[S.page || 'Today'](); paintNavFlame(); }

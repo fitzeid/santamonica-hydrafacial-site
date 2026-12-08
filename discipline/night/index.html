@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shadow">
+<title>Shadow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root{ --font:"Archivo",system-ui,-apple-system,sans-serif; --pad:22px; --ember:#ff3b2f }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{margin:0;background:#000;color:#fff;font-family:var(--font)}
+  body{min-height:100dvh;overflow-x:clip}
+  body.loading{overflow:hidden}
+  button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
+  button{cursor:pointer}
+  .wide{font-stretch:125%;font-weight:800;letter-spacing:-.01em}
+  .page[hidden]{display:none}
+
+  header{padding:calc(env(safe-area-inset-top) + 22px) var(--pad) 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  .day{font-size:34px;line-height:1}
+  .sub{font-size:13px;color:#8a8a8a;margin-top:8px}
+  .badge{font-size:12px;font-weight:700;border:1.5px solid #2a2a2a;padding:7px 10px;white-space:nowrap}
+  .progress{height:2px;background:#1c1c1c;margin:0 var(--pad)}
+  .progress i{display:block;height:100%;background:#fff;width:0;transition:width .5s ease}
+  nav.tabs{display:flex;gap:22px;padding:18px var(--pad) 20px}
+  nav.tabs button{font-size:14px;font-weight:600;color:#666;padding:4px 0}
+  nav.tabs button span{color:#444;margin-left:4px}
+  nav.tabs button.on{color:#fff}
+  nav.tabs button.on span{color:#888}
+  .proud{padding:calc(env(safe-area-inset-top) + 40px) var(--pad) 30px}
+  .proud h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:.95}
+  .proud p{margin:14px 0 0;color:#8a8a8a;font-size:14px}
+
+  .card{position:relative;display:block;width:100%;height:clamp(260px,40vh,360px);overflow:hidden;cursor:pointer;background:#000;transition:opacity .3s}
+  .media{position:absolute;inset:0}
+  .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+  .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%),linear-gradient(to top,rgba(0,0,0,.65),transparent 55%)}
+  .card .time{position:absolute;top:20px;right:var(--pad);font-size:20px;line-height:1;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .card .num{position:absolute;top:22px;left:var(--pad);font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+  .card .txt{position:absolute;left:var(--pad);right:96px;bottom:26px}
+  .card h2{margin:0;font-size:clamp(26px,7.5vw,34px);line-height:1.02}
+  .card p{margin:8px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.78)}
+  .card .tag{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin-bottom:10px;color:rgba(255,255,255,.85)}
+  .card .tag svg{width:11px;height:11px}
+  .check{position:absolute;right:var(--pad);bottom:26px;z-index:2;width:50px;height:50px;border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.2);transition:transform .1s}
+  .check:active{transform:scale(.92)}
+  .check svg{width:22px;height:22px;opacity:.35}
+  .card.done .check{background:#fff;color:#000}
+  .card.done .check svg{opacity:1}
+  .card.done .media,.card.skipped .media{filter:grayscale(1) brightness(.55)}
+  .card.leaving{opacity:0}
+  .empty{padding:60px var(--pad);color:#666;font-size:15px}
+  .empty b{display:block;color:#fff;font-size:26px;margin-bottom:8px}
+  footer{padding:36px var(--pad) calc(env(safe-area-inset-bottom) + 96px);font-size:12px;color:#444;display:flex;justify-content:space-between}
+
+  .fab{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:40;display:flex;gap:10px}
+  .fab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .fab svg{width:20px;height:20px}
+  .fab button.on{background:#fff;color:#000;border-color:#fff}
+
+  .sheet{position:fixed;inset:0;z-index:50;background:#000;transform:translateY(100%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s;overflow-y:auto}
+  .sheet.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+  .sbg{position:fixed;inset:0;background-size:cover;background-position:center;filter:brightness(.3)}
+  .sbg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000)}
+  .sbody{position:relative;min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) var(--pad) calc(env(safe-area-inset-bottom) + 22px)}
+  .x{width:44px;height:44px;display:grid;place-items:center;margin-left:-10px}
+  .sbody h1{margin:22px 0 6px;font-size:clamp(34px,10vw,46px);line-height:1}
+  .lead{margin:0;color:rgba(255,255,255,.72);font-size:15px}
+  .stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:24px 0}
+  .clock{font-size:clamp(84px,27vw,136px);line-height:.9;font-variant-numeric:tabular-nums;font-stretch:110%;font-weight:700;letter-spacing:-.03em}
+  .plabel{font-size:13px;color:rgba(255,255,255,.6)}
+  .plabel b{color:#fff;font-weight:600}
+  .bar{height:2px;background:rgba(255,255,255,.15)}
+  .bar i{display:block;height:100%;background:#fff;width:0}
+  .hint{font-size:15px;color:rgba(255,255,255,.7);line-height:1.55;max-width:400px}
+  .lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.12)}
+  .lines li{background:#000;padding:13px 2px;font-size:15px;line-height:1.4;color:#ddd}
+  .actions{display:flex;gap:10px}
+  .btn{height:56px;flex:1;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+  .btn.main{background:#fff;color:#000}
+  .btn.line{border:1.5px solid rgba(255,255,255,.3);flex:0 0 auto;padding:0 20px}
+  .tool{position:relative;display:flex;justify-content:space-between;align-items:center;border:1.5px solid rgba(255,255,255,.22);padding:16px 14px;font-weight:700;font-size:15px;text-align:left}
+  .tool span{font-size:12px;color:#888;font-weight:500}
+
+  /* Loading gate */
+  .gate{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) calc(env(safe-area-inset-bottom) + 48px);transition:opacity 1.2s}
+  .gate.gone{opacity:0;pointer-events:none}
+  .gate .gbg{position:absolute;inset:0;background:url('../img/n-load.webp') center 30%/cover;filter:brightness(.42)}
+  .gate .gbg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.9) 75%)}
+  .gate > *:not(.gbg){position:relative}
+  .gate .glab{font-size:15px;color:#bbb;line-height:1.5;margin-bottom:14px}
+  .gate .gt{font-size:clamp(28px,8vw,40px);line-height:1.05}
+  .gate .clock{margin:18px 0 22px}
+  .spin{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:#fff;animation:sp 1.4s linear infinite;margin-bottom:22px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .gate .bar i{transition:width .3s linear}
+  .gate .gnote{font-size:12px;color:#666;margin-top:14px}
+
+  .link{padding:0 var(--pad);display:flex;flex-direction:column;gap:12px}
+  .link input{height:52px;border:1.5px solid rgba(255,255,255,.3);padding:0 12px;font-size:15px;background:#000}
+  .flash{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column;justify-content:center;padding:0 var(--pad)}
+  .flash.show{display:flex}
+  .flash .clock{font-size:clamp(60px,19vw,120px)}
+  .flash p{margin:14px 0 0;color:#888;font-size:15px}
+  .toast{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:95;background:#fff;color:#000;padding:14px 16px;font-size:14px;font-weight:600;transform:translateY(20px);opacity:0;visibility:hidden;transition:all .3s}
+  .toast.show{transform:none;opacity:1;visibility:visible}
+  @media (min-width:700px){ :root{--pad:6vw} .card{height:44vh} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body class="loading">
+
+<!-- 5-minute gate -->
+<div class="gate" id="gate">
+  <div class="gbg"></div>
+  <div class="spin"></div>
+  <div class="glab">Unwind and set up the candles.</div>
+  <div class="gt wide">Shadow work will commence in</div>
+  <div class="clock" id="gClock">5:00</div>
+  <div class="bar"><i id="gBar"></i></div>
+  <div class="gnote">Leave the app and the countdown starts over.</div>
+</div>
+
+<section class="page" id="pageDo">
+  <header>
+    <div><div class="day wide">Night</div><div class="sub" id="sub"></div></div>
+    <div class="badge" id="badge">70 min</div>
+  </header>
+  <div class="progress"><i id="prog"></i></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="todo" class="on">To do<span id="cTodo"></span></button>
+    <button data-tab="done">Done<span id="cDone"></span></button>
+  </nav>
+  <main id="list"></main>
+  <div id="linkBox" hidden>
+    <div class="h3" style="font-size:12px;font-weight:600;color:#666;padding:30px var(--pad) 12px">Link to your day app</div>
+    <form class="link" id="linkForm">
+      <div class="hint" style="font-size:13px">So the Don’ts stay shared: open the day app → Runner dashboard → Cloud sync → copy your key, then paste it here.</div>
+      <input id="linkIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="li_…">
+      <button class="btn main" type="submit">Link</button>
+    </form>
+  </div>
+  <footer><span>Resets at midnight</span><span id="syncInfo"></span></footer>
+</section>
+
+<section class="page" id="pageDont" hidden>
+  <div class="proud"><h1 class="wide">Are you proud of yourself?</h1><p id="hSub"></p></div>
+  <main id="hlist"></main>
+  <footer><span>Shared with the day app</span></footer>
+</section>
+
+<div class="fab" id="fab">
+  <button data-page="Do" class="on" aria-label="Do"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+  <button data-page="Dont" aria-label="Don't"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sbg" id="sbg"></div>
+  <div class="sbody">
+    <button class="x" id="close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h1 class="wide" id="sTitle"></h1>
+    <p class="lead" id="sLead"></p>
+    <div class="stage" id="stage"></div>
+    <div class="actions" id="actions"></div>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+  /* ================= the night ================= */
+  const GATE_S = 300;
+  const DOS = [
+    { id:'shower', title:'Hot Shower', min:10, img:'../img/h-porn.webp', pos:'50% 60%', sub:'10 min · prep the body for sleep',
+      hint:'Hot water, slow breaths out. Let the day wash off. Tell your body it’s safe to rest now.' },
+    { id:'sjournal', title:'Stoic Journaling', min:10, img:'../img/h-alcohol.webp', pos:'50% 45%', sub:'10 min · deep, honest, on paper',
+      hint:'Write until the timer ends.', lines:['What was in my control today, and what wasn’t?','Where did I act from fear, ego or habit?','What would the best version of me have done?','What do I let go of tonight?'] },
+    { id:'smed', title:'Stoic Meditation', min:30, img:'../img/n-calm.webp', pos:'50% 50%', sub:'30 min · sit with the shadow',
+      hint:'Eyes closed. Watch each thought, don’t become it. Look at what you avoided today without flinching. Whatever comes up, let it be there.' },
+    { id:'stretch', title:'Stretch + Affirmations', min:10, img:'../img/h-vape.webp', pos:'50% 50%', sub:'10 min · loosen the body, steady the mind',
+      hint:'Slow stretches, long exhales. Say each line out loud, or in your head.', lines:['I can’t control events. I control my response.','Nothing outside me disturbs my peace without my consent.','I did what I could today. That is enough.','The obstacle is the way.','I am becoming who I’m meant to be.'] },
+    { id:'prayer', title:'Word of God + Prayer', min:10, img:'../img/n-fearless.webp', pos:'50% 40%', sub:'10 min · then pray yourself to sleep',
+      hint:'Read, then pray. Don’t pray for desires. Don’t pray to avoid anything. Stoic prayers: rewire your brain. Cry if you have to. Let your body purge the resistance rather than listening to it.' },
+  ];
+  const HABITS = [
+    { id:'porn', title:'Porn', img:'../img/h-porn.webp', pos:'50% 60%', tip:'Urge hits? Stand up, leave the room, cold water on your face. It passes.' },
+    { id:'scroll', title:'Doom Scroll', img:'../img/h-scroll.webp', pos:'50% 50%', tip:'Phone in another room. Greyscale on. Bored is allowed.' },
+    { id:'vape', title:'Vape', img:'../img/h-vape.webp', pos:'50% 50%', tip:'A craving peaks and fades in a few minutes. Breathe slow, drink water, walk.' },
+    { id:'alcohol', title:'Alcohol', img:'../img/h-alcohol.webp', pos:'50% 45%', tip:'Order sparkling water with lime. You don’t owe anyone a reason.' },
+    { id:'talk', title:'Saying More Than Necessary', img:'../img/h-talk.webp', pos:'50% 45%', tip:'Pause before you speak. Say it in half the words. Silence is power.' },
+  ];
+
+  /* ================= helpers ================= */
+  const $ = s => document.querySelector(s);
+  const ymd = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const addD = (s,n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate()+n); return ymd(d); };
+  const today = () => ymd();
+  const fmtC = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const flame = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/></svg>';
+  let AC = null;
+  const audio = () => { if (!AC) try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} AC?.resume?.(); };
+  function tone(f, t0, d, g=.1){ if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime + t0;
+    o.frequency.value = f; o.connect(v); v.connect(AC.destination); v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+.02); v.gain.exponentialRampToValueAtTime(.0001,t+d); o.start(t); o.stop(t+d+.02); }
+  const bell = () => { audio(); tone(392,0,1.6); tone(587,.25,1.8,.07); };
+  const buzz = p => { try { navigator.vibrate?.(p); } catch(e){} };
+  let tt; const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000); };
+  let wake = null; const lock = async on => { try { if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); else if (!on && wake){ wake.release(); wake = null; } } catch(e){} };
+
+  /* ================= shared state (same data as the day app) ================= */
+  const KEY = 'lockedin.v2', KKEY = 'lockedin.syncKey';
+  let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  S ||= { log:{}, runs:[], sleep:{}, water:{ goal:2000, days:{} }, page:'Today' };
+  S.night ||= { log:{} }; S.hab ||= {};
+  const save = () => { S.updatedAt = Math.max(Date.now(), (S.updatedAt || 0) + 1); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} cloudLater(); };
+  const nst = (id, d=today()) => (S.night.log[d] || {})[id] || 'todo';
+  const setN = (id, v) => { const d = today(); S.night.log[d] ||= {}; if (v === 'todo') delete S.night.log[d][id]; else S.night.log[d][id] = v; save(); };
+  const hab = id => (S.hab[id] ||= { d:{}, urges:0 });
+  const hSt = (id, d=today()) => hab(id).d[d] || 'todo';
+  const hStreak = id => { let d = today(); if (hSt(id, d) !== 'clean') d = addD(d, -1); let n = 0; while (hSt(id, d) === 'clean'){ n++; d = addD(d, -1); } return n; };
+  const nStreak = () => { const all = d => DOS.every(q => nst(q.id, d) === 'done'); let d = today(); if (!all(d)) d = addD(d, -1); let n = 0; while (all(d)){ n++; d = addD(d, -1); } return n; };
+
+  /* ================= cloud sync (same vault as the day app) ================= */
+  const SB_URL = 'https://hqbahcvrrkmajfqdihhc.supabase.co', SB_KEY = 'sb_publishable_MVYgLufPZWPpXh4QK6ZSGw_FP_V_sg_';
+  { const m = location.hash.match(/k=(li_[0-9a-f]{40,})/i); if (m && m[1] !== localStorage.getItem(KKEY)){ localStorage.setItem(KKEY, m[1]); S.updatedAt = 0; } }
+  const syncKey = () => localStorage.getItem(KKEY);
+  const sync = { at:null, err:null, busy:false };
+  async function rpc(fn, body){
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+    try { const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method:'POST', signal:ac.signal, headers:{ apikey:SB_KEY, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+      if (!r.ok) throw new Error(fn + ' ' + r.status); const t = await r.text(); return t ? JSON.parse(t) : null; } finally { clearTimeout(to); }
+  }
+  let pushT = null;
+  function cloudLater(){ if (!syncKey()) return; clearTimeout(pushT); pushT = setTimeout(cloudPush, 2500); }
+  async function cloudPush(){
+    if (!syncKey()) return; if (sync.busy) return cloudLater(); sync.busy = true;
+    try { const mine = S.updatedAt || Date.now(), kept = await rpc('li_push', { p_key:syncKey(), p_data:S, p_updated_at:mine });
+      sync.busy = false; if (kept > mine) return cloudPull(true); sync.at = Date.now(); sync.err = null;
+    } catch(e){ sync.busy = false; sync.err = 1; setTimeout(cloudLater, 30000); }
+    paintSync();
+  }
+  async function cloudPull(force){
+    if (!syncKey() || sheetOpen()) return;
+    try { const got = await rpc('li_pull', { p_key:syncKey() });
+      if (got && got.data && (force || got.updated_at > (S.updatedAt || 0))){ localStorage.setItem(KEY, JSON.stringify(got.data)); sessionStorage.setItem('shadow.reload', '1'); location.reload(); return; }
+      if (!got || got.updated_at < (S.updatedAt || 0)) cloudLater();
+      sync.at = Date.now(); sync.err = null;
+    } catch(e){ sync.err = 1; }
+    paintSync();
+  }
+  function paintSync(){ $('#syncInfo').textContent = !syncKey() ? 'Not linked' : sync.err ? 'Offline · saved here' : sync.at ? 'Synced' : ''; $('#linkBox').hidden = !!syncKey(); }
+  $('#linkForm').addEventListener('submit', async e => { e.preventDefault(); const k = $('#linkIn').value.trim();
+    if (!/^li_[0-9a-f]{40,}$/i.test(k)) return toast('That doesn’t look like a sync key.');
+    try { const got = await rpc('li_pull', { p_key:k }); if (!got) return toast('No data found for that key.');
+      localStorage.setItem(KKEY, k); toast('Linked.'); cloudPull(true); } catch(err){ toast('Couldn’t reach the cloud. Try again.'); } });
+  window.addEventListener('storage', e => { if (e.key === KEY && !sheetOpen()) location.reload(); });
+
+  /* ================= DO ================= */
+  let tab = 'todo';
+  function render(){
+    const n = { todo:0, done:0 }; DOS.forEach(q => n[nst(q.id) === 'done' ? 'done' : 'todo']++);
+    const left = DOS.filter(q => nst(q.id) !== 'done').reduce((a,q) => a + q.min, 0), k = nStreak();
+    $('#sub').textContent = new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}) + ` · ${n.done} of ${DOS.length} done`;
+    $('#badge').textContent = left ? `${left} min left` : (k ? `${k} night${k>1?'s':''}` : 'Complete');
+    $('#prog').style.width = n.done / DOS.length * 100 + '%';
+    $('#cTodo').textContent = n.todo; $('#cDone').textContent = n.done;
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    const items = DOS.filter(q => (nst(q.id) === 'done' ? 'done' : 'todo') === tab);
+    $('#list').innerHTML = !items.length
+      ? `<div class="empty"><b class="wide">${tab === 'todo' ? 'Night complete.' : 'Nothing yet.'}</b>${tab === 'todo' ? 'Phone down. Sleep.' : 'Start with the shower.'}</div>`
+      : items.map(q => { const s = nst(q.id), i = DOS.indexOf(q);
+        return `<div class="card ${s}" data-id="${q.id}" role="button" tabindex="0">
+          <div class="media"><div class="bg" style="background-image:url('${q.img}');background-position:${q.pos}"></div><div class="shade"></div></div>
+          <div class="num">${String(i+1).padStart(2,'0')}</div><div class="time wide">${q.min} min</div>
+          <div class="txt"><h2 class="wide">${q.title}</h2><p>${q.sub}</p></div>
+          <button class="check" aria-label="${s === 'done' ? 'Undo' : 'Mark done'}">${tick}</button></div>`; }).join('');
+    paintSync();
+  }
+  function completeDo(id){
+    const was = DOS.every(q => nst(q.id) === 'done'); setN(id, 'done');
+    if (!was && DOS.every(q => nst(q.id) === 'done')) flash(`<div class="clock wide">Night<br>complete.</div><p>Phone down. Candles out. Sleep.</p>`, 3200);
+    else flash(`<div class="clock wide">Done.</div><p>${esc(DOS.find(q => q.id === id).title)}</p>`, 1300);
+  }
+  function flash(html, ms){ const f = $('#flash'); f.innerHTML = html; f.classList.add('show'); bell(); buzz([40,30,80]);
+    let gone = false; const hide = () => { if (gone) return; gone = true; f.classList.remove('show'); renderPage(); }; f.onclick = hide; setTimeout(hide, ms); }
+
+  /* ================= sheet ================= */
+  const sheet = $('#sheet'); let iv = null, H = {};
+  const sheetOpen = () => sheet.classList.contains('open');
+  function openSheet(img, title, lead){ H = {}; $('#sbg').style.backgroundImage = `url('${img}')`; $('#sTitle').textContent = title; $('#sLead').textContent = lead;
+    sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false'); sheet.scrollTop = 0; }
+  function closeSheet(){ clearInterval(iv); iv = null; lock(false); sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); }
+  function openDo(id){
+    const q = DOS.find(x => x.id === id); openSheet(q.img, q.title, q.sub);
+    let left = q.min * 60, end = 0, on = false;
+    $('#stage').innerHTML = `<div class="plabel" id="pl"></div><div class="clock" id="clk"></div><div class="bar"><i id="bi"></i></div>
+      <div class="hint">${q.hint}</div>${q.lines ? `<ul class="lines">${q.lines.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}`;
+    const paint = () => { $('#clk').textContent = fmtC(left); $('#bi').style.width = (1 - left / (q.min*60)) * 100 + '%'; $('#pl').innerHTML = `<b>${on ? 'In it' : left < q.min*60 ? 'Paused' : 'Ready'}</b>`; };
+    const ctl = () => $('#actions').innerHTML = `<button class="btn main" data-a="toggle">${on ? 'Pause' : left < q.min*60 ? 'Resume' : 'Start'}</button><button class="btn line" data-a="done" aria-label="Done">${tick.replace('<svg','<svg width="20" height="20"')}</button>`;
+    H.toggle = () => { audio();
+      if (on){ clearInterval(iv); iv = null; left = (end - Date.now())/1000; on = false; lock(false); }
+      else { end = Date.now() + left*1000; on = true; lock(true);
+        iv = setInterval(() => { left = (end - Date.now())/1000; if (left <= 0){ closeSheet(); setTimeout(() => completeDo(q.id), 250); return; } paint(); }, 250); }
+      paint(); ctl(); };
+    H.done = () => { closeSheet(); setTimeout(() => completeDo(q.id), 250); };
+    paint(); ctl();
+  }
+  function openHabit(id){
+    const h = HABITS.find(x => x.id === id); openSheet(h.img, h.title, `${hStreak(id)} days clean · ${hab(id).urges} urges beaten`);
+    $('#stage').innerHTML = `<div class="hint" style="font-size:17px;color:rgba(255,255,255,.85)">${h.tip}</div><button class="tool" data-a="urge">Urge right now?<span>Ride it out · 10 min</span></button>`;
+    $('#actions').innerHTML = `<button class="btn line" data-a="slip">I slipped</button><button class="btn main" data-a="clean">Clean today</button>`;
+    H.clean = () => { hab(id).d[today()] = 'clean'; save(); closeSheet(); renderHabits(); toast(`${hStreak(id)} day${hStreak(id)===1?'':'s'} clean.`); };
+    H.slip = () => { hab(id).d[today()] = 'slip'; save(); closeSheet(); renderHabits(); toast('Logged. Honest beats perfect. Tomorrow starts clean.'); };
+    H.urge = () => { audio(); const end = Date.now() + 600000; lock(true);
+      $('#stage').innerHTML = `<div class="plabel"><b>Ride it out</b></div><div class="clock" id="uclk">10:00</div><div class="bar"><i id="ubar"></i></div><div class="hint">Breathe out longer than you breathe in. The urge peaks, then it fades. You don’t have to act on it.</div>`;
+      clearInterval(iv); iv = setInterval(() => { const left = (end - Date.now())/1000;
+        if (left <= 0){ clearInterval(iv); iv = null; hab(id).urges++; save(); bell(); closeSheet(); renderHabits(); toast('Urge beaten.'); return; }
+        $('#uclk').textContent = fmtC(left); $('#ubar').style.width = (1 - left/600) * 100 + '%'; }, 250); };
+  }
+  sheet.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) H[b.dataset.a]?.(); });
+  $('#close').onclick = closeSheet;
+
+  /* ================= DON'T ================= */
+  function renderHabits(){
+    const clean = HABITS.filter(h => hSt(h.id) === 'clean').length, slips = HABITS.filter(h => hSt(h.id) === 'slip').length;
+    $('#hSub').textContent = `${clean} of ${HABITS.length} clean today${slips ? ` · ${slips} slip${slips>1?'s':''}` : ''}. Face each one.`;
+    $('#hlist').innerHTML = HABITS.map(h => { const s = hSt(h.id), k = hStreak(h.id);
+      return `<div class="card ${s === 'clean' ? 'done' : s === 'slip' ? 'skipped' : ''}" data-hid="${h.id}" role="button" tabindex="0">
+        <div class="media"><div class="bg" style="background-image:url('${h.img}');background-position:${h.pos}"></div><div class="shade"></div></div>
+        <div class="num">✕ DON’T</div>
+        <div class="txt">${k ? `<div class="tag">${flame}${k} day${k>1?'s':''} clean</div>` : ''}<h2 class="wide">${h.title}</h2><p>${s === 'clean' ? 'Clean today.' : s === 'slip' ? 'Slipped today. Tomorrow starts clean.' : 'Did you stay away today?'}</p></div>
+        <button class="check" aria-label="${s === 'clean' ? 'Undo' : 'Clean today'}">${tick}</button></div>`; }).join('');
+  }
+
+  /* ================= pages + events ================= */
+  let page = 'Do';
+  function renderPage(){ page === 'Do' ? render() : renderHabits(); }
+  function showPage(name){ page = name; document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page' + name);
+    document.querySelectorAll('#fab button').forEach(b => b.classList.toggle('on', b.dataset.page === name)); scrollTo(0,0); renderPage(); }
+  $('#fab').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; render(); } });
+  $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id; audio();
+    if (e.target.closest('.check')){ c.classList.add('leaving'); setTimeout(() => nst(id) === 'done' ? (setN(id, 'todo'), render()) : completeDo(id), 250); return; }
+    if (nst(id) === 'done') return; openDo(id); });
+  $('#hlist').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.hid; audio();
+    if (e.target.closest('.check')){ const d = hab(id).d, t = today(); if (d[t] === 'clean') delete d[t]; else d[t] = 'clean'; buzz(25); save(); renderHabits(); return; }
+    openHabit(id); });
+
+  /* ================= the 5-minute gate ================= */
+  // A reload caused by sync doesn't restart the gate.
+  const skipGate = sessionStorage.getItem('shadow.reload') === '1' && Date.now() - (+sessionStorage.getItem('shadow.passed') || 0) < 6 * 3600e3;
+  sessionStorage.removeItem('shadow.reload');
+  let gEnd = 0, gIv = null;
+  function openApp(){ clearInterval(gIv); gIv = null; sessionStorage.setItem('shadow.passed', Date.now()); $('#gate').classList.add('gone'); document.body.classList.remove('loading'); lock(false); setTimeout(() => $('#gate').remove(), 1300); cloudPull(); }
+  function startGate(){
+    gEnd = Date.now() + GATE_S * 1000; lock(true); clearInterval(gIv);
+    const t = () => { const left = (gEnd - Date.now()) / 1000;
+      if (left <= 0){ bell(); buzz([200,100,200]); return openApp(); }
+      $('#gClock').textContent = fmtC(left); $('#gBar').style.width = (1 - left / GATE_S) * 100 + '%'; };
+    gIv = setInterval(t, 250); t();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (gIv){ if (!document.hidden) startGate(); return; }          // left during the countdown: start over
+    if (!document.hidden){ renderPage(); cloudPull(); } else if (pushT){ clearTimeout(pushT); cloudPush(); }
+  });
+  $('#gate').addEventListener('pointerdown', audio);
+
+  showPage('Do');
+  if (skipGate) openApp(); else { startGate(); if (syncKey()) rpc('li_pull', { p_key:syncKey() }).then(got => { if (got && got.data && got.updated_at > (S.updatedAt || 0)){ localStorage.setItem(KEY, JSON.stringify(got.data)); S = got.data; S.night ||= { log:{} }; S.hab ||= {}; renderPage(); } }).catch(() => {}); }
+}
+</script>
+</body>
+</html>
