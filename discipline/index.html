@@ -376,24 +376,24 @@
 
   /* ================= tasks ================= */
   const TASKS = [
-    { id:'bujo', time:'5:00', title:'Bullet Journal', sub:'Before anything else. Plan the day.', art:'dots', mode:'done',
-      hint:'Pen, notebook, today’s list. Nothing else gets touched until this is done.' },
     { id:'run', time:'5:15', title:'5K Run', sub:'Every day. Screenshot to tick it off.', img:'img/run.webp', pos:'50% 60%', mode:'run' },
-    { id:'cali', time:'5:45', title:'Calisthenics', sub:'10 push-ups · 10 chin-ups · 10 pistol squats', img:'img/cali.webp', pos:'50% 35%', mode:'circuit',
+    { id:'cali', time:'5:45', title:'Calisthenics', sub:'10 push-ups · 10 chin-ups · 10 pistol squats', img:'img/workout-poster.webp', video:'img/workout.mp4', mode:'circuit',
       sets:[{n:'Push-ups',r:10},{n:'Chin-ups',r:10},{n:'Pistol squats',r:10}], hint:'Right after the run. Tap anywhere on each rep.' },
-    { id:'gym', time:'6:15', title:'Gym', sub:'Full body', img:'img/workout-poster.webp', video:'img/workout.mp4', mode:'gym',
+    { id:'gym', time:'6:15', title:'Gym', sub:'Full body', img:'img/cali.webp', pos:'50% 35%', mode:'gym',
       hint:'Full body. Log your sets in your notebook. Tap Done when you rack the last weight.' },
-    { id:'read', time:'7:30', title:'Read: Stoic', sub:'The whole book · 27 pages', art:'read', wm:'27', mode:'pages', target:27,
+    { id:'read', time:'7:30', title:'Read: Stoic', sub:'The whole book · 27 pages', img:'img/read.webp', pos:'50% 48%', mode:'pages', target:27,
       hint:'All 27 pages. Phone away.' },
     { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.webp', mode:'choice',
       hint:'Breathe out slowly. The cold only wins if you let it.' },
     { id:'meditate', time:'8:20', title:'Meditate', sub:'30 minutes', img:'img/meditate.webp', pos:'50% 40%', mode:'timer',
       phases:[{label:'Meditate', s:1800}], hint:'Sit. Breathe. When the mind drifts, come back. That’s the rep.' },
-    { id:'journal', time:'8:55', title:'Morning Journal', sub:'Write it out', art:'ruled', mode:'done',
+    { id:'journal', time:'8:55', title:'Morning Journal', sub:'Write it out', img:'img/journal.webp', pos:'40% 82%', mode:'done',
       hint:'What’s on your mind, what you’re grateful for, what today needs from you.' },
     { id:'deep', time:'9:15', title:'Deep Work', sub:'Gen AI / LLM specialist · 90 min', img:'img/work.webp', pos:'50% 45%', mode:'timer',
       phases:[{label:'Focus 1',s:1500},{label:'Silence',s:300},{label:'Focus 2',s:1500},{label:'Silence',s:300},{label:'Focus 3',s:1500},{label:'Silence',s:300}],
       hint:'Three 25-minute blocks, 5 minutes of silence after each. Phone face down. One topic. No tabs.' },
+    { id:'bujo', time:'10:45', title:'Bullet Journal', sub:'Log the day. Plan what’s next.', img:'img/bujo.webp', pos:'36% 58%', mode:'done',
+      hint:'Pen, notebook. Tick off what got done, migrate what didn’t, set tomorrow’s list.' },
   ];
   const tasksFor = d => TASKS.filter(t => t.id !== 'gym' || gymFor(d)).map(t => t.id === 'gym' ? {...t, title:'Gym ' + gymFor(d), sub:'Full body ' + gymFor(d)} : t);
 
@@ -477,7 +477,7 @@
     const items = list.filter(q => st(q.id) === tab);
     if (!items.length){
       const m = { todo: n.done === list.length ? ['Day cleared.','Same again tomorrow.'] : ['Nothing left.','Check what you skipped.'],
-                  done:['Nothing yet.','Start with the bullet journal.'], skipped:['No skips.','Keep it that way.'] }[tab];
+                  done:['Nothing yet.','Start with the run.'], skipped:['No skips.','Keep it that way.'] }[tab];
       $('#list').innerHTML = `<div class="empty"><b class="wide">${m[0]}</b>${m[1]}</div>`;
     } else $('#list').innerHTML = items.map(q => {
       const s = st(q.id), k = isReal(t) ? qStreak(q.id) : 0, idx = list.indexOf(q);
