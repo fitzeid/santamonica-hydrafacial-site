@@ -380,7 +380,7 @@
     { id:'run', time:'5:15', title:'5K Run', sub:'Every day. Screenshot to tick it off.', img:'img/run.webp', pos:'50% 60%', mode:'run' },
     { id:'cali', time:'5:45', title:'Calisthenics', sub:'10 push-ups · 10 chin-ups · 10 pistol squats', img:'img/workout-poster.webp', video:'img/workout.mp4', mode:'circuit',
       sets:[{n:'Push-ups',r:10},{n:'Chin-ups',r:10},{n:'Pistol squats',r:10}], hint:'Right after the run. Tap anywhere on each rep.' },
-    { id:'gym', time:'6:15', title:'Gym', sub:'Full body', img:'img/cali.webp', pos:'50% 35%', mode:'gym',
+    { id:'gym', time:'6:15', title:'Gym', sub:'Full body', img:'img/gymA.webp', pos:'50% 20%', mode:'gym',
       hint:'Full body. Log your sets in your notebook. Tap Done when you rack the last weight.' },
     { id:'read', time:'7:30', title:'Read: Stoic', sub:'The whole book · 27 pages', img:'img/read.webp', pos:'50% 48%', mode:'pages', target:27,
       hint:'All 27 pages. Phone away.' },
@@ -396,7 +396,7 @@
     { id:'bujo', time:'10:45', title:'Bullet Journal', sub:'Log the day. Plan what’s next.', img:'img/bujo.webp', pos:'50% 52%', light:1, mode:'done',
       hint:'Pen, notebook. Tick off what got done, migrate what didn’t, set tomorrow’s list.' },
   ];
-  const tasksFor = d => TASKS.filter(t => t.id !== 'gym' || gymFor(d)).map(t => t.id === 'gym' ? {...t, title:'Gym ' + gymFor(d), sub:'Full body ' + gymFor(d), ...(gymFor(d) === 'A' ? {img:'img/gymA.webp', pos:'50% 20%'} : {})} : t);
+  const tasksFor = d => TASKS.filter(t => t.id !== 'gym' || gymFor(d)).map(t => t.id === 'gym' ? {...t, title:'Gym ' + gymFor(d), sub:'Full body ' + gymFor(d)} : t);
 
   /* ================= state ================= */
   const KEY = 'lockedin.v2';
