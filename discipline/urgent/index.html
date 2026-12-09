@@ -107,15 +107,8 @@
   const KEY = 'urgent.v1';
 
   const BUILT = [
-    { id:'bag', when:'Tonight', title:'Pack your bag', steps:[
-      { s:'Civil ID card', tip:'The real card. Mobile ID may not be enough to close an account or reset online banking.' },
-      { s:'Phone charged, SIM in', tip:'Banks text codes to your Kuwait number.' },
-      { s:'Log into NBK and KIB apps', tip:'Forgotten password? Better to find out tonight.' },
-      { s:'Screenshot your NBK IBAN', tip:'NBK app → account details. Can’t find it? NBK prints it at stop 1.' },
-      { s:'All KIB cards in the bag', tip:'Debit, credit, and the chequebook if you have one.' },
-      { s:'Burgan card in the bag' },
-    ]},
     { id:'nbk', img:'../img/u-nbk.webp', pos:'center 14%', when:'Stop 1', title:'NBK: new card', steps:[
+      { s:'Bring your Civil ID', tip:'The real card, not just Mobile ID.' },
       { s:'Ticket for Customer Service' },
       { s:'Tell them', say:'I need a new debit card. I’m moving all my money here from KIB and Burgan.' },
       { s:'Show your ID' },
@@ -123,6 +116,7 @@
       { s:'Get your IBAN', say:'Can you print my IBAN, please?' },
     ]},
     { id:'burgan', img:'../img/u-burgan.webp', pos:'center 45%', when:'Stop 2', title:'Burgan: empty it', steps:[
+      { s:'Bring your Civil ID', tip:'The real card. They need it to reset your online access.' },
       { s:'Ticket for Customer Service' },
       { s:'Get your online access back', say:'I’ve lost access to my online banking. Can you reset it?', tip:'They’ll check your ID and text a code to your phone.' },
       { s:'Log in on the spot', tip:'Make sure it works before you leave the counter.' },
@@ -130,6 +124,7 @@
       { s:'Get the receipt', tip:'Can take until the next working day (Sunday) to show in NBK.' },
     ]},
     { id:'kib', img:'../img/u-kib.webp', pos:'center 72%', when:'Stop 3', title:'KIB: close it', steps:[
+      { s:'Bring your Civil ID and all KIB cards', tip:'The real ID card. Plus debit, credit, and the chequebook if you have one.' },
       { s:'Nothing still uses KIB?', tip:'Salary, standing orders, a loan, credit card balance, subscriptions. Move them to NBK first.' },
       { s:'Ticket for Customer Service' },
       { s:'Ask first', say:'Is there a fee to close my account?', tip:'If yes, leave exactly that much in.' },
@@ -152,10 +147,10 @@
   function render(){
     const T = tasks(), done = T.filter(isDone).length, next = T.find(t => !isDone(t));
     $('#prog').style.width = (T.length ? done / T.length * 100 : 0) + '%';
-    $('#list').innerHTML = T.map((t, i) => { const p = pos(t);
+    $('#list').innerHTML = T.map(t => { const p = pos(t);
       return `<button class="card ${isDone(t) ? 'done' : ''} ${t === next ? 'next' : ''} ${t.img ? 'photo' : ''}" data-id="${esc(t.id)}">
         ${t.img ? `<div class="bg" style="background-image:url('${t.img}');background-position:${t.pos || 'center'}"></div><div class="shade"></div>` : ''}
-        <div class="num">${String(i + 1).padStart(2, '0')} · ${esc(t.when || 'Urgent')}</div>
+        <div class="num">${esc(t.when || 'Urgent')}</div>
         <h2 class="wide">${esc(t.title)}</h2>
         <div class="bar">${t.steps.map((_, k) => `<i class="${k < p ? 'on' : ''}"></i>`).join('')}</div>
       </button>`; }).join('');
