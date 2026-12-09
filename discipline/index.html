@@ -1249,7 +1249,8 @@
       localStorage.setItem(KKEY, k); localStorage.removeItem(UPKEY); S.updatedAt = 0; toast('Linked. Loading your data…'); cloudPull(true);
     } catch(err){ toast('Couldn’t reach the cloud. Try again.'); } });
   window.addEventListener('online', cloudLater);
-  window.addEventListener('storage', e => { if (e.key === KEY && !current) location.reload(); });
+  window.addEventListener('storage', e => { if (e.key !== KEY || current || !e.newValue) return;   // another tab saved: update in place, no reload
+    try { const page = S.page; S = JSON.parse(e.newValue); S.page = page; S.log ||= {}; S.runs ||= []; S.sleep ||= {}; S.water ||= { goal:2000, days:{} }; S.water.days ||= {}; renderPage(); } catch(err){} });
 
   /* ================= pages + events ================= */
   function renderPage(){ ({ Today:render, Water:renderWater, Streak:renderStreak, Dash:renderDash, Habits:renderHabits })[S.page || 'Today'](); paintNavFlame(); }

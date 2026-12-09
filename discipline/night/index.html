@@ -244,7 +244,8 @@
     paintSync();
   }
   function paintSync(){ $('#syncInfo').textContent = !syncKey() ? '' : sync.err ? 'Offline · saved here' : sync.at ? 'Synced' : ''; }
-  window.addEventListener('storage', e => { if (e.key === KEY && !sheetOpen()) location.reload(); });
+  window.addEventListener('storage', e => { if (e.key !== KEY || sheetOpen() || !e.newValue) return;
+    try { S = JSON.parse(e.newValue); S.night ||= { log:{} }; S.hab ||= {}; renderPage(); } catch(err){} });
 
   /* ================= DO ================= */
   let tab = 'todo';
