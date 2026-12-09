@@ -21,68 +21,56 @@
   button{cursor:pointer}
   .wide{font-stretch:125%;font-weight:800;letter-spacing:-.01em}
 
-  header{padding:calc(env(safe-area-inset-top) + 30px) var(--pad) 18px}
+  header{padding:calc(env(safe-area-inset-top) + 30px) var(--pad) 22px}
   header h1{margin:0;font-size:clamp(48px,14vw,68px);line-height:.92}
-  .sub{font-size:13px;color:#8a8a8a;margin-top:12px}
-  .progress{height:2px;background:#1c1c1c;margin:0 var(--pad) 22px}
+  .progress{height:2px;background:#1c1c1c}
   .progress i{display:block;height:100%;background:var(--ember);width:0;transition:width .5s ease}
-  .why{padding:0 var(--pad) 26px;font-size:14px;line-height:1.45;color:#9a9a9a}
-  .why b{color:#fff;font-weight:700}
 
-  .card{position:relative;display:block;width:100%;text-align:left;min-height:230px;padding:24px var(--pad) 26px;overflow:hidden}
-  .card:nth-child(4n+1){background:#111}
-  .card:nth-child(4n+2){background:#1a1a1a}
-  .card:nth-child(4n+3){background:#0b0b0b}
-  .card:nth-child(4n+4){background:#161616}
-  .card.next{background:var(--ember)}
-  .card .when{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.65)}
-  .card .big{position:absolute;right:var(--pad);top:14px;font-size:96px;line-height:1;color:rgba(255,255,255,.07)}
-  .card.next .big{color:rgba(0,0,0,.14)}
-  .card h2{margin:42px 0 0;font-size:clamp(28px,8vw,38px);line-height:1;max-width:80%}
-  .card p{margin:10px 0 0;font-size:14px;line-height:1.4;color:rgba(255,255,255,.75);max-width:80%}
-  .card .count{margin-top:18px;font-size:13px;font-weight:700}
-  .bar{display:flex;gap:3px;margin-top:10px;max-width:70%}
-  .bar i{flex:1;height:3px;background:rgba(255,255,255,.18)}
-  .bar i.on{background:#fff}
+  /* cards */
+  .card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;text-align:left;height:clamp(260px,40vh,360px);padding:0 var(--pad) 26px;overflow:hidden;background:#111}
+  .card:nth-child(even){background:#181818}
   .card > *{position:relative}
-  .card .big{position:absolute}
-  .card.photo{min-height:clamp(280px,44vh,380px);display:flex;flex-direction:column;justify-content:flex-end;background:#000}
-  .card.photo h2{margin-top:0}
   .card .bg{position:absolute;inset:0;background-size:cover;transition:filter .3s}
-  .card .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.1) 75%),linear-gradient(to top,rgba(0,0,0,.8),transparent 60%)}
-  .card.photo .when{position:absolute;top:22px;left:var(--pad)}
-  .card.photo.next{background:#000}
-  .card.photo.next .when{color:#fff;background:var(--ember);padding:5px 8px;left:calc(var(--pad) - 8px);top:17px}
-  .card.photo .big{display:none}
-  .card.done .bg{filter:grayscale(1) brightness(.35)}
+  .card .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.05) 75%),linear-gradient(to top,rgba(0,0,0,.8),transparent 55%)}
+  .card .num{position:absolute;top:22px;left:var(--pad);font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+  .card.next .num{color:#fff;background:var(--ember);padding:5px 8px;left:calc(var(--pad) - 8px);top:17px}
+  .card:not(.photo).next{background:var(--ember)}
+  .card:not(.photo).next .num{background:#000}
+  .card h2{margin:0;font-size:clamp(28px,8vw,38px);line-height:1}
+  .bar{display:flex;gap:3px;margin-top:16px;max-width:60%}
+  .bar i{flex:1;height:3px;background:rgba(255,255,255,.22)}
+  .bar i.on{background:#fff}
   .card.done{background:#050505}
-  .card.done h2,.card.done p,.card.done .when{color:#444}
-  .card.done .count{color:#666}
-  .card.done .bar i{background:#2a2a2a}
+  .card.done .bg{filter:grayscale(1) brightness(.3)}
+  .card.done h2,.card.done .num{color:#444}
+  .card.done .bar i{background:#333}
 
-  .add{display:block;width:100%;text-align:left;padding:26px var(--pad);font-size:15px;font-weight:700;color:#777;background:#000}
-  footer{padding:10px var(--pad) calc(env(safe-area-inset-bottom) + 40px);font-size:12px;color:#444;line-height:1.5}
+  .fab{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:5;width:56px;height:56px;border-radius:50%;background:rgba(20,20,20,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  .fab svg{width:22px;height:22px}
+  .spacer{height:calc(env(safe-area-inset-bottom) + 100px)}
 
   /* guided sheet */
-  .sheet{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) var(--pad) calc(env(safe-area-inset-bottom) + 22px);transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+  .sheet{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) var(--pad) calc(env(safe-area-inset-bottom) + 22px);transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;overflow:hidden}
   .sheet.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#8a8a8a}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#777}
   .x{width:44px;height:44px;display:grid;place-items:center;margin-right:-10px;color:#fff}
   .x svg{width:22px;height:22px}
-  .dots{display:flex;gap:4px;margin:14px 0 0}
-  .dots i{flex:1;height:3px;background:#222}
+  .dots{display:flex;gap:4px;margin-top:10px}
+  .dots i{flex:1;height:3px;background:#222;transition:background .25s}
   .dots i.on{background:#fff}
   .dots i.cur{background:var(--ember)}
-  .body{flex:1;overflow:auto;padding:34px 0 20px}
-  .step{font-size:clamp(30px,9vw,44px);line-height:1.04}
-  .say{margin-top:22px;padding:16px 18px;background:#141414;font-size:17px;line-height:1.4}
+  .stage{flex:1;position:relative;touch-action:pan-y}
+  .slide{position:absolute;inset:0;overflow:auto;padding:36px 0 20px;will-change:transform}
+  .slide.anim{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s}
+  .step{font-size:clamp(32px,9.5vw,46px);line-height:1.03}
+  .say{margin-top:24px;padding:16px 18px;background:#141414;font-size:18px;line-height:1.4}
   .say small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);margin-bottom:6px}
-  .tip{margin-top:18px;font-size:15px;line-height:1.5;color:#9a9a9a}
-  .tip b{color:#fff}
+  .tip{margin-top:18px;font-size:15px;line-height:1.5;color:#8a8a8a}
   .acts{display:flex;gap:10px}
   .btn{height:62px;padding:0 22px;font-size:17px;font-weight:800}
   .btn.main{flex:1;background:#fff;color:#000}
-  .btn.line{border:1.5px solid #333;color:#aaa}
+  .btn.line{width:62px;padding:0;border:1.5px solid #333;color:#aaa;display:grid;place-items:center}
+  .btn.line svg{width:20px;height:20px}
   .btn:active{transform:scale(.98)}
   .mini{display:flex;gap:18px;margin-top:14px;font-size:13px;color:#666}
   .mini button{padding:6px 0}
@@ -98,20 +86,16 @@
 </style>
 </head>
 <body>
-<header>
-  <h1 class="wide">Urgent.</h1>
-  <div class="sub" id="sub"></div>
-</header>
+<header><h1 class="wide">Urgent.</h1></header>
 <div class="progress"><i id="prog"></i></div>
-<div class="why" id="why"></div>
 <main id="list"></main>
-<button class="add" id="addBtn">+ New urgent task</button>
-<footer>Your ticks save on this phone automatically.</footer>
+<div class="spacer"></div>
+<button class="fab" id="addBtn" aria-label="New urgent task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <div class="sheet" id="sheet">
   <div class="top"><span id="sHead"></span><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
   <div class="dots" id="dots"></div>
-  <div class="body" id="sBody"></div>
+  <div class="stage" id="stage"></div>
   <div id="sFoot"></div>
 </div>
 <div class="flash" id="flash"></div>
@@ -122,40 +106,38 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const KEY = 'urgent.v1';
 
-  /* ---------- the plan for Thursday, Dec 10 ---------- */
   const BUILT = [
-    { id:'bag', when:'Tonight', title:'Pack your bag', lead:'6 things. Do it tonight so the morning is just “grab bag, go”.', steps:[
-      { s:'Civil ID card (the real card)', tip:'Kuwait Mobile ID covers most counter checks. But for <b>closing</b> an account, some branches still ask for the card. It weighs nothing, so bring both.' },
-      { s:'Phone charged. Kuwait Mobile ID app opens.', tip:'Banks text codes to your Kuwait number, so your SIM has to be in.' },
-      { s:'Log into the NBK, Burgan and KIB apps now', tip:'If a password is forgotten, you find out tonight, not at the counter.' },
-      { s:'Screenshot your NBK IBAN', tip:'NBK app → your account → account details → IBAN. Both other banks need it to send your money. Can’t find it? NBK prints it for you at stop 1.' },
-      { s:'Put ALL your KIB cards in the bag', tip:'Debit and credit. KIB takes them back when you close. Got a KIB chequebook? That goes in too.' },
-      { s:'Put your Burgan card in the bag', tip:'Only needed if the Burgan app transfer fails.' },
+    { id:'bag', when:'Tonight', title:'Pack your bag', steps:[
+      { s:'Civil ID card', tip:'The real card. Mobile ID may not be enough to close an account or reset online banking.' },
+      { s:'Phone charged, SIM in', tip:'Banks text codes to your Kuwait number.' },
+      { s:'Log into NBK and KIB apps', tip:'Forgotten password? Better to find out tonight.' },
+      { s:'Screenshot your NBK IBAN', tip:'NBK app → account details. Can’t find it? NBK prints it at stop 1.' },
+      { s:'All KIB cards in the bag', tip:'Debit, credit, and the chequebook if you have one.' },
+      { s:'Burgan card in the bag' },
     ]},
-    { id:'nbk', img:'../img/u-nbk.webp', pos:'center 14%', when:'Stop 1 · morning', title:'NBK: new card', lead:'Go first. This is where all your money is going.', steps:[
-      { s:'Take a ticket for Customer Service', tip:'Not the teller.' },
-      { s:'Tell them why you’re here', say:'I need a new debit card. I’m also moving all my money here from KIB and Burgan.' },
-      { s:'Show your ID', tip:'Mobile ID app or your Civil ID card, whichever they ask for.' },
-      { s:'Get the card and set your PIN', tip:'If it isn’t printed on the spot, ask <b>when it’s ready</b>. Your money can still arrive without the card.' },
-      { s:'Ask for your IBAN if you don’t have it', say:'Can you print my IBAN, please?' },
-      { s:'Open the NBK app and see your balance', tip:'This is how you’ll watch the money land later.' },
+    { id:'nbk', img:'../img/u-nbk.webp', pos:'center 14%', when:'Stop 1', title:'NBK: new card', steps:[
+      { s:'Ticket for Customer Service' },
+      { s:'Tell them', say:'I need a new debit card. I’m moving all my money here from KIB and Burgan.' },
+      { s:'Show your ID' },
+      { s:'Get the card. Set your PIN.', tip:'Not printed today? Ask when it’s ready. Money can still arrive without it.' },
+      { s:'Get your IBAN', say:'Can you print my IBAN, please?' },
     ]},
-    { id:'burgan', img:'../img/u-burgan.webp', pos:'center 45%', when:'Stop 2', title:'Burgan: empty it', lead:'Move everything to NBK. Keep the account open at 0. You might finish this from the car.', steps:[
-      { s:'Try the app first', tip:'Burgan app → Transfers → local transfer to another bank → paste your NBK IBAN → <b>full balance</b>. Did it go through? Tap Done on every step left, no branch needed.' },
-      { s:'App blocked? Go in and take a ticket', tip:'Apps often block a new payee for a few hours, or limit how much you can send in a day. The counter doesn’t have that problem.' },
-      { s:'Tell them', say:'I want to transfer my full balance to my NBK account. I’m keeping this account open.' },
-      { s:'Ask one question', say:'Will a zero balance cost me fees, or make the account dormant?', tip:'Just so you know. Nothing else to do.' },
-      { s:'Get the receipt. Check the NBK app.', tip:'Sent to another bank, it can take until the next working day. Tomorrow is Thursday, so it might show on Sunday. That’s normal.' },
+    { id:'burgan', img:'../img/u-burgan.webp', pos:'center 45%', when:'Stop 2', title:'Burgan: empty it', steps:[
+      { s:'Ticket for Customer Service' },
+      { s:'Get your online access back', say:'I’ve lost access to my online banking. Can you reset it?', tip:'They’ll check your ID and text a code to your phone.' },
+      { s:'Log in on the spot', tip:'Make sure it works before you leave the counter.' },
+      { s:'Move all the money', say:'Please transfer my full balance to my NBK account. I’m keeping this account open.', tip:'Hand them your NBK IBAN.' },
+      { s:'Get the receipt', tip:'Can take until the next working day (Sunday) to show in NBK.' },
     ]},
-    { id:'kib', img:'../img/u-kib.webp', pos:'center 72%', when:'Stop 3 · last', title:'KIB: close it', lead:'Last because it takes the longest. Ask them to send the final money to NBK, so you land at exactly 0.', steps:[
-      { s:'Check that nothing still uses KIB', tip:'<b>Salary</b> paid in here? Tell your employer your NBK IBAN first. Also: standing orders, a loan, a credit card balance, Netflix or other subscriptions on the KIB card. Move each one to NBK.' },
-      { s:'Take a ticket for Customer Service', tip:'Closing an account is Customer Service, not the teller.' },
-      { s:'Tell them, word for word', say:'I want to close my account. Please transfer the final balance to my NBK account, after any fees.', tip:'Don’t empty it yourself first. If there’s a closing fee, they take it and send you the rest. Clean 0.' },
-      { s:'Hand over your NBK IBAN and your ID', tip:'Screenshot or the NBK printout.' },
-      { s:'Hand back every KIB card', tip:'And the chequebook, if you have one.' },
-      { s:'Sign the closing form', tip:'Read the IBAN on it. It must be your NBK one.' },
-      { s:'Ask for proof', say:'Can I get a letter or receipt saying the account is closed?', tip:'Take a photo of it straight away.' },
-      { s:'Check the NBK app', tip:'The KIB money can take until the next working day (Sunday) to show.' },
+    { id:'kib', img:'../img/u-kib.webp', pos:'center 72%', when:'Stop 3', title:'KIB: close it', steps:[
+      { s:'Nothing still uses KIB?', tip:'Salary, standing orders, a loan, credit card balance, subscriptions. Move them to NBK first.' },
+      { s:'Ticket for Customer Service' },
+      { s:'Ask first', say:'Is there a fee to close my account?', tip:'If yes, leave exactly that much in.' },
+      { s:'Move the money to NBK', tip:'From the KIB app, or ask them at the counter. Use your NBK IBAN.' },
+      { s:'Close it', say:'Now please close my account.' },
+      { s:'Hand back every KIB card', tip:'And the chequebook.' },
+      { s:'Sign the closing form' },
+      { s:'Get proof', say:'Can I get a letter saying the account is closed?', tip:'Photo it straight away.' },
     ]},
   ];
 
@@ -169,81 +151,87 @@
   /* ---------- list ---------- */
   function render(){
     const T = tasks(), done = T.filter(isDone).length, next = T.find(t => !isDone(t));
-    $('#sub').textContent = `Thursday, December 10 · ${done} of ${T.length} done`;
     $('#prog').style.width = (T.length ? done / T.length * 100 : 0) + '%';
-    $('#why').innerHTML = done === T.length && T.length
-      ? '<b>All done.</b> Money is moved and KIB is closed. Transfers can take until Sunday to show in NBK.'
-      : '<b>Why this order:</b> NBK first, so the money has somewhere to go. Burgan next, because it’s quick and might work from the app. KIB last, because closing takes longest. Tomorrow is Thursday, the last bank day before the weekend, so <b>go when they open</b>. Check opening hours on Google Maps.';
-    $('#list').innerHTML = T.map((t, i) => {
-      const p = pos(t);
+    $('#list').innerHTML = T.map((t, i) => { const p = pos(t);
       return `<button class="card ${isDone(t) ? 'done' : ''} ${t === next ? 'next' : ''} ${t.img ? 'photo' : ''}" data-id="${esc(t.id)}">
         ${t.img ? `<div class="bg" style="background-image:url('${t.img}');background-position:${t.pos || 'center'}"></div><div class="shade"></div>` : ''}
-        <div class="when">${esc(t.when || 'Urgent')}${t === next ? ' · do this now' : ''}</div>
-        <div class="big wide">${String(i + 1).padStart(2, '0')}</div>
+        <div class="num">${String(i + 1).padStart(2, '0')} · ${esc(t.when || 'Urgent')}</div>
         <h2 class="wide">${esc(t.title)}</h2>
-        ${t.lead ? `<p>${esc(t.lead)}</p>` : ''}
-        <div class="count">${isDone(t) ? 'Done ✓' : p ? `Step ${p + 1} of ${t.steps.length}` : `${t.steps.length} steps`}</div>
         <div class="bar">${t.steps.map((_, k) => `<i class="${k < p ? 'on' : ''}"></i>`).join('')}</div>
-      </button>`;
-    }).join('');
+      </button>`; }).join('');
   }
   $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) open(c.dataset.id); });
 
-  /* ---------- guided steps ---------- */
-  const sheet = $('#sheet');
+  /* ---------- guided, swipe for next ---------- */
+  const sheet = $('#sheet'), stage = $('#stage');
   let cur = null;
-  function open(id){ cur = tasks().find(t => t.id === id); if (!cur) return; show(); sheet.classList.add('open'); document.body.classList.add('lock'); }
+  const arrowL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>';
+  function open(id){ cur = tasks().find(t => t.id === id); if (!cur) return; paint(0); sheet.classList.add('open'); document.body.classList.add('lock'); }
   function close(){ sheet.classList.remove('open'); document.body.classList.remove('lock'); cur = null; render(); }
   $('#close').onclick = close;
 
-  function show(){
-    const t = cur, p = pos(t), n = t.steps.length;
-    $('#dots').innerHTML = t.steps.map((_, k) => `<i class="${k < p ? 'on' : k === p ? 'cur' : ''}"></i>`).join('');
-    const custom = S.custom.includes(t);
-    if (p >= n){
-      $('#sHead').textContent = t.title;
-      $('#sBody').innerHTML = `<div class="step wide">Done.</div><div class="tip">Every step of “${esc(t.title)}” is ticked.</div>`;
-      $('#sFoot').innerHTML = `<div class="acts"><button class="btn main" data-a="close">Back to list</button></div>
-        <div class="mini"><button data-a="back">Undo last step</button><button data-a="reset">Start over</button>${custom ? '<button data-a="del">Delete task</button>' : ''}</div>`;
-      return;
-    }
+  function slideHTML(t, p){
+    if (p >= t.steps.length) return `<div class="step wide">Done.</div>`;
     const s = t.steps[p];
-    $('#sHead').textContent = `${t.title} · step ${p + 1} of ${n}`;
-    $('#sBody').innerHTML = `<div class="step wide">${esc(s.s)}</div>
+    return `<div class="step wide">${esc(s.s)}</div>
       ${s.say ? `<div class="say"><small>Say this</small>“${esc(s.say)}”</div>` : ''}
-      ${s.tip ? `<div class="tip">${s.tip}</div>` : ''}`;
-    $('#sFoot').innerHTML = `<div class="acts">${p ? '<button class="btn line" data-a="back">Back</button>' : ''}<button class="btn main" data-a="done">Done</button></div>
-      ${custom ? '<div class="mini"><button data-a="del">Delete task</button></div>' : ''}`;
+      ${s.tip ? `<div class="tip">${esc(s.tip)}</div>` : ''}`;
+  }
+  // dir: 1 = forward (new slide comes from the right), -1 = back, 0 = no animation
+  function paint(dir){
+    const t = cur, p = pos(t), n = t.steps.length, custom = S.custom.includes(t);
+    $('#sHead').textContent = p < n ? `${t.title} · ${p + 1}/${n}` : t.title;
+    $('#dots').innerHTML = t.steps.map((_, k) => `<i class="${k < p ? 'on' : k === p ? 'cur' : ''}"></i>`).join('');
+    const old = stage.querySelector('.slide:not(.out)');
+    const el = document.createElement('div'); el.className = 'slide'; el.innerHTML = slideHTML(t, p);
+    if (dir && old){
+      el.style.transform = `translateX(${dir * 100}%)`; stage.appendChild(el);
+      old.classList.add('out', 'anim'); requestAnimationFrame(() => { el.classList.add('anim'); el.style.transform = 'none'; old.style.transform = `translateX(${-dir * 100}%)`; old.style.opacity = 0; });
+      setTimeout(() => old.remove(), 340);
+    } else { stage.innerHTML = ''; stage.appendChild(el); }
+    $('#sFoot').innerHTML = p < n
+      ? `<div class="acts">${p ? `<button class="btn line" data-a="back" aria-label="Back">${arrowL}</button>` : ''}<button class="btn main" data-a="done">Done</button></div>${custom ? '<div class="mini"><button data-a="del">Delete task</button></div>' : ''}`
+      : `<div class="acts"><button class="btn line" data-a="back" aria-label="Undo">${arrowL}</button><button class="btn main" data-a="close">Back to list</button></div>
+         <div class="mini"><button data-a="reset">Start over</button>${custom ? '<button data-a="del">Delete task</button>' : ''}</div>`;
   }
   const A = {
-    done(){ const t = cur; S.prog[t.id] = pos(t) + 1; save(); buzz(15);
-      if (isDone(t)){ const next = tasks().find(x => !isDone(x)); close(); flash(next ? `<b class="wide">${esc(t.title.split(':')[0])} done.</b><span>Next: ${esc(next.title)}</span>` : '<b class="wide">All done.</b><span>You did the whole list.</span>'); }
-      else show(); },
-    back(){ S.prog[cur.id] = Math.max(0, pos(cur) - 1); save(); show(); },
-    reset(){ S.prog[cur.id] = 0; save(); show(); },
+    done(){ const t = cur; if (isDone(t)) return; S.prog[t.id] = pos(t) + 1; save(); buzz(15);
+      if (isDone(t)){ const next = tasks().find(x => !isDone(x)); close(); flash(next ? `<b class="wide">Done.</b><span>Next: ${esc(next.title)}</span>` : '<b class="wide">All done.</b>'); }
+      else paint(1); },
+    back(){ if (!pos(cur)) return; S.prog[cur.id] = pos(cur) - 1; save(); paint(-1); },
+    reset(){ S.prog[cur.id] = 0; save(); paint(-1); },
     close,
     del(){ if (!confirm('Delete this task?')) return; S.custom = S.custom.filter(t => t !== cur); delete S.prog[cur.id]; save(); close(); },
   };
   sheet.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a]?.(); });
 
+  // swipe left = Done, swipe right = back
+  { let x0 = null, y0 = 0, dx = 0, el = null;
+    stage.addEventListener('touchstart', e => { if (!cur) return; el = stage.querySelector('.slide:not(.out)'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; }, { passive:true });
+    stage.addEventListener('touchmove', e => { if (x0 == null || !el) return; dx = e.touches[0].clientX - x0;
+      if (Math.abs(dx) < Math.abs(e.touches[0].clientY - y0)) return; el.classList.remove('anim'); el.style.transform = `translateX(${dx * .6}px)`; }, { passive:true });
+    stage.addEventListener('touchend', () => { if (x0 == null || !el) return; x0 = null;
+      const goNext = dx < -60 && !isDone(cur), goBack = dx > 60 && pos(cur) > 0;
+      if (goNext) A.done(); else if (goBack) A.back(); else { el.classList.add('anim'); el.style.transform = 'none'; } });
+  }
+
   /* ---------- add your own ---------- */
   $('#addBtn').onclick = () => {
-    cur = null;
-    $('#sHead').textContent = 'New urgent task'; $('#dots').innerHTML = '';
-    $('#sBody').innerHTML = `<form class="form" id="newForm">
+    cur = null; $('#sHead').textContent = 'New urgent task'; $('#dots').innerHTML = '';
+    stage.innerHTML = `<div class="slide"><form class="form" onsubmit="return false">
       <label>What is it?<input id="nT" placeholder="Renew Civil ID" autocomplete="off"></label>
-      <label>Small steps, one per line<textarea id="nS" placeholder="Open Sahel app&#10;Pay the fee&#10;Pick up the card"></textarea></label></form>`;
+      <label>Small steps, one per line<textarea id="nS" placeholder="Open Sahel app&#10;Pay the fee&#10;Pick up the card"></textarea></label></form></div>`;
     $('#sFoot').innerHTML = `<div class="acts"><button class="btn main" id="saveNew">Add it</button></div>`;
     $('#saveNew').onclick = () => {
       const title = $('#nT').value.trim(), steps = $('#nS').value.split('\n').map(x => x.trim()).filter(Boolean);
-      if (!title || !steps.length) return $((title ? '#nS' : '#nT')).focus();
+      if (!title || !steps.length) return $(title ? '#nS' : '#nT').focus();
       S.custom.push({ id:'c' + Date.now(), when:'Urgent', title, steps: steps.map(s => ({ s })) }); save(); close();
     };
     sheet.classList.add('open'); document.body.classList.add('lock');
   };
 
   function flash(html){ const f = $('#flash'); f.innerHTML = `<div>${html}</div>`; f.classList.add('show'); buzz([40,30,80]);
-    const hide = () => f.classList.remove('show'); f.onclick = hide; setTimeout(hide, 2600); }
+    const hide = () => f.classList.remove('show'); f.onclick = hide; setTimeout(hide, 2400); }
   const buzz = p => { try { navigator.vibrate?.(p); } catch(e){} };
 
   window.addEventListener('storage', e => { if (e.key === KEY && e.newValue && !cur){ try { S = JSON.parse(e.newValue); S.prog ||= {}; S.custom ||= []; render(); } catch(err){} } });
