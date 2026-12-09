@@ -236,7 +236,8 @@
   async function cloudPull(force){
     if (!syncKey() || sheetOpen()) return;
     try { const got = await rpc('li_pull', { p_key:syncKey() });
-      if (got && got.data && (force || got.updated_at > (S.updatedAt || 0))){ localStorage.setItem(KEY, JSON.stringify(got.data)); sessionStorage.setItem('shadow.reload', '1'); location.reload(); return; }
+      if (got && got.data && (force || got.updated_at > (S.updatedAt || 0))){ const n = +(sessionStorage.getItem('li.pulls') || 0); if (n >= 2){ sessionStorage.removeItem('li.pulls'); S.updatedAt = got.updated_at; localStorage.setItem(KEY, JSON.stringify(S)); return; } sessionStorage.setItem('li.pulls', n + 1); localStorage.setItem(KEY, JSON.stringify({ ...got.data, updatedAt: got.updated_at })); sessionStorage.setItem('shadow.reload', '1'); location.reload(); return; }
+      sessionStorage.removeItem('li.pulls');
       if (!got || got.updated_at < (S.updatedAt || 0)) cloudLater();
       sync.at = Date.now(); sync.err = null;
     } catch(e){ sync.err = 1; }
@@ -363,7 +364,7 @@
     b.addEventListener('contextmenu', e => e.preventDefault()); }
 
   showPage('Do');
-  if (skipGate) openApp(); else { startGate(); if (syncKey()) rpc('li_pull', { p_key:syncKey() }).then(got => { if (got && got.data && got.updated_at > (S.updatedAt || 0)){ localStorage.setItem(KEY, JSON.stringify(got.data)); S = got.data; S.night ||= { log:{} }; S.hab ||= {}; renderPage(); } }).catch(() => {}); }
+  if (skipGate) openApp(); else { startGate(); if (syncKey()) rpc('li_pull', { p_key:syncKey() }).then(got => { if (got && got.data && got.updated_at > (S.updatedAt || 0)){ S = { ...got.data, updatedAt: got.updated_at }; localStorage.setItem(KEY, JSON.stringify(S)); S.night ||= { log:{} }; S.hab ||= {}; renderPage(); } }).catch(() => {}); }
 }
 </script>
 </body>

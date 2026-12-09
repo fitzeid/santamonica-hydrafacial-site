@@ -1219,12 +1219,16 @@
     try {
       const k = syncKey(), got = await rpc('li_pull', { p_key:k });
       if (got && got.data && (force || got.updated_at > (S.updatedAt || 0))){
-        const page = S.page; localStorage.setItem(KEY, JSON.stringify({ ...got.data, page }));
+        const page = S.page, n = +(sessionStorage.getItem('li.pulls') || 0);
+        if (n >= 2){ sessionStorage.removeItem('li.pulls'); S.updatedAt = got.updated_at; save(false); return; }   // never loop
+        sessionStorage.setItem('li.pulls', n + 1);
+        localStorage.setItem(KEY, JSON.stringify({ ...got.data, page, updatedAt: got.updated_at }));
         const days = await rpc('li_shot_days', { p_key:k }) || [], up = {};
         for (const d of days){ if (!(await idb.get(d))){ const v = await rpc('li_pull_shot', { p_key:k, p_day:d }); if (v) await idb.put(d, v); } up[d] = 1; }
         localStorage.setItem(UPKEY, JSON.stringify(up));
         location.reload(); return;
       }
+      sessionStorage.removeItem('li.pulls');
       if (!got || got.updated_at < (S.updatedAt || 0)) cloudLater();
       sync.at = Date.now(); sync.err = null;
     } catch(e){ sync.err = navigator.onLine === false ? 'offline' : 'error'; }
