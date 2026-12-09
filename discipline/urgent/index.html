@@ -44,6 +44,17 @@
   .bar{display:flex;gap:3px;margin-top:10px;max-width:70%}
   .bar i{flex:1;height:3px;background:rgba(255,255,255,.18)}
   .bar i.on{background:#fff}
+  .card > *{position:relative}
+  .card .big{position:absolute}
+  .card.photo{min-height:clamp(280px,44vh,380px);display:flex;flex-direction:column;justify-content:flex-end;background:#000}
+  .card.photo h2{margin-top:0}
+  .card .bg{position:absolute;inset:0;background-size:cover;transition:filter .3s}
+  .card .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.1) 75%),linear-gradient(to top,rgba(0,0,0,.8),transparent 60%)}
+  .card.photo .when{position:absolute;top:22px;left:var(--pad)}
+  .card.photo.next{background:#000}
+  .card.photo.next .when{color:#fff;background:var(--ember);padding:5px 8px;left:calc(var(--pad) - 8px);top:17px}
+  .card.photo .big{display:none}
+  .card.done .bg{filter:grayscale(1) brightness(.35)}
   .card.done{background:#050505}
   .card.done h2,.card.done p,.card.done .when{color:#444}
   .card.done .count{color:#666}
@@ -121,7 +132,7 @@
       { s:'Put ALL your KIB cards in the bag', tip:'Debit and credit. KIB takes them back when you close. Got a KIB chequebook? That goes in too.' },
       { s:'Put your Burgan card in the bag', tip:'Only needed if the Burgan app transfer fails.' },
     ]},
-    { id:'nbk', when:'Stop 1 · morning', title:'NBK: new card', lead:'Go first. This is where all your money is going.', steps:[
+    { id:'nbk', img:'../img/u-nbk.webp', pos:'center 14%', when:'Stop 1 · morning', title:'NBK: new card', lead:'Go first. This is where all your money is going.', steps:[
       { s:'Take a ticket for Customer Service', tip:'Not the teller.' },
       { s:'Tell them why you’re here', say:'I need a new debit card. I’m also moving all my money here from KIB and Burgan.' },
       { s:'Show your ID', tip:'Mobile ID app or your Civil ID card, whichever they ask for.' },
@@ -129,14 +140,14 @@
       { s:'Ask for your IBAN if you don’t have it', say:'Can you print my IBAN, please?' },
       { s:'Open the NBK app and see your balance', tip:'This is how you’ll watch the money land later.' },
     ]},
-    { id:'burgan', when:'Stop 2', title:'Burgan: empty it', lead:'Move everything to NBK. Keep the account open at 0. You might finish this from the car.', steps:[
+    { id:'burgan', img:'../img/u-burgan.webp', pos:'center 45%', when:'Stop 2', title:'Burgan: empty it', lead:'Move everything to NBK. Keep the account open at 0. You might finish this from the car.', steps:[
       { s:'Try the app first', tip:'Burgan app → Transfers → local transfer to another bank → paste your NBK IBAN → <b>full balance</b>. Did it go through? Tap Done on every step left, no branch needed.' },
       { s:'App blocked? Go in and take a ticket', tip:'Apps often block a new payee for a few hours, or limit how much you can send in a day. The counter doesn’t have that problem.' },
       { s:'Tell them', say:'I want to transfer my full balance to my NBK account. I’m keeping this account open.' },
       { s:'Ask one question', say:'Will a zero balance cost me fees, or make the account dormant?', tip:'Just so you know. Nothing else to do.' },
       { s:'Get the receipt. Check the NBK app.', tip:'Sent to another bank, it can take until the next working day. Tomorrow is Thursday, so it might show on Sunday. That’s normal.' },
     ]},
-    { id:'kib', when:'Stop 3 · last', title:'KIB: close it', lead:'Last because it takes the longest. Ask them to send the final money to NBK, so you land at exactly 0.', steps:[
+    { id:'kib', img:'../img/u-kib.webp', pos:'center 72%', when:'Stop 3 · last', title:'KIB: close it', lead:'Last because it takes the longest. Ask them to send the final money to NBK, so you land at exactly 0.', steps:[
       { s:'Check that nothing still uses KIB', tip:'<b>Salary</b> paid in here? Tell your employer your NBK IBAN first. Also: standing orders, a loan, a credit card balance, Netflix or other subscriptions on the KIB card. Move each one to NBK.' },
       { s:'Take a ticket for Customer Service', tip:'Closing an account is Customer Service, not the teller.' },
       { s:'Tell them, word for word', say:'I want to close my account. Please transfer the final balance to my NBK account, after any fees.', tip:'Don’t empty it yourself first. If there’s a closing fee, they take it and send you the rest. Clean 0.' },
@@ -165,7 +176,8 @@
       : '<b>Why this order:</b> NBK first, so the money has somewhere to go. Burgan next, because it’s quick and might work from the app. KIB last, because closing takes longest. Tomorrow is Thursday, the last bank day before the weekend, so <b>go when they open</b>. Check opening hours on Google Maps.';
     $('#list').innerHTML = T.map((t, i) => {
       const p = pos(t);
-      return `<button class="card ${isDone(t) ? 'done' : ''} ${t === next ? 'next' : ''}" data-id="${esc(t.id)}">
+      return `<button class="card ${isDone(t) ? 'done' : ''} ${t === next ? 'next' : ''} ${t.img ? 'photo' : ''}" data-id="${esc(t.id)}">
+        ${t.img ? `<div class="bg" style="background-image:url('${t.img}');background-position:${t.pos || 'center'}"></div><div class="shade"></div>` : ''}
         <div class="when">${esc(t.when || 'Urgent')}${t === next ? ' · do this now' : ''}</div>
         <div class="big wide">${String(i + 1).padStart(2, '0')}</div>
         <h2 class="wide">${esc(t.title)}</h2>
