@@ -65,6 +65,9 @@
   .card.done .check svg{opacity:1}
   .card.done .media,.card.skipped .media{filter:grayscale(1) brightness(.55)}
   .card.leaving{opacity:0}
+  .card.focus{height:var(--fh,70vh)}
+  .card.focus .txt,.card.focus .check{bottom:calc(env(safe-area-inset-bottom) + 92px)}
+  .card.focus h2{font-size:clamp(34px,10vw,48px)}
   .card.light .shade{background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.05) 70%),linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.35) 45%,transparent 70%)}
   .empty{padding:60px var(--pad);color:#666;font-size:15px}
   .empty b{display:block;color:#fff;font-size:26px;margin-bottom:8px}
@@ -598,7 +601,7 @@
   const runOn = d => S.runs.filter(r => r.date === d).sort((a,b) => (b.src === 'manual') - (a.src === 'manual'))[0];
 
   /* ================= TODAY ================= */
-  let tab = 'todo';
+  let tab = 'todo', all = false;   // To do shows one card at a time; tap "To do" again for the full list
   function render(){
     const t = today(), list = tasksFor(t), n = {todo:0,done:0,skipped:0};
     list.forEach(q => n[st(q.id)]++);
@@ -620,7 +623,7 @@
       const m = { todo: n.done === list.length ? ['Day cleared.','Same again tomorrow.'] : ['Nothing left.','Check what you skipped.'],
                   done:['Nothing yet.','Start with the run.'], skipped:['No skips.','Keep it that way.'] }[tab];
       $('#list').innerHTML = `<div class="empty"><b class="wide">${m[0]}</b>${m[1]}</div>`;
-    } else $('#list').innerHTML = items.map(q => {
+    } else $('#list').innerHTML = (tab === 'todo' && !all ? items.slice(0, 1) : items).map(q => {
       const s = st(q.id), k = isReal(t) ? qStreak(q.id) : 0, idx = list.indexOf(q);
       let sub = q.sub;
       if (q.id === 'run' && s === 'done'){ const r = runOn(t); if (r) sub = [r.t && fmtT(r.t), r.hr && r.hr + ' bpm', r.cad && r.cad + ' spm'].filter(Boolean).join(' · ') || sub; }
@@ -628,7 +631,7 @@
         : q.img ? `<div class="bg" style="background-image:url('${q.img}');background-position:${q.pos || '50% 50%'}"></div>`
         : `<div class="bg art-${q.art}"></div>${q.wm ? `<div class="wm">${q.wm}</div>` : ''}`;
       const isCam = q.mode === 'run' && s === 'todo';
-      return `<div class="card ${s}${q.light ? ' light' : ''}" data-id="${q.id}" role="button" tabindex="0">
+      return `<div class="card ${s}${q.light ? ' light' : ''}${tab === 'todo' && !all ? ' focus' : ''}" data-id="${q.id}" role="button" tabindex="0">
         <div class="media">${media}<div class="shade"></div></div>
         <div class="num">${String(idx).padStart(2,'0')}</div>
         <div class="time wide">${q.time}</div>
@@ -636,8 +639,11 @@
         <button class="check${isCam ? ' cam' : ''}" aria-label="${s==='todo' ? (isCam ? 'Add run screenshot' : 'Mark done') : 'Undo'}">${isCam ? cam : tick}</button>
       </div>`;
     }).join('');
+    fitFocus();
     paintNavFlame();
   }
+  function fitFocus(){ const c = $('#list .card.focus'); if (c) c.style.setProperty('--fh', Math.max(380, innerHeight - (c.getBoundingClientRect().top + scrollY)) + 'px'); }
+  addEventListener('resize', fitFocus);
   function paintNavFlame(){ const t = today(), f = doneCount(t) / tasksFor(t).length; $('#navRect').setAttribute('y', 24 - 24*f); }
 
   function complete(id){
@@ -1263,7 +1269,9 @@
     S.page = name; save(false); scrollTo(0,0); hideTip(); renderPage();
   }
   $('#fab').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ tab = b.dataset.tab; render(); } });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tab === 'todo' && tab === 'todo') all = !all; else { tab = b.dataset.tab; all = false; }
+    render(); });
   $('#list').addEventListener('click', e => {
     const c = e.target.closest('.card'); if (!c) return; const id = c.dataset.id; audio();
     if (e.target.closest('.check')){
