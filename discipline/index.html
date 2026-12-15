@@ -664,14 +664,14 @@
   /* ================= session sheet ================= */
   const sheet = $('#sheet'); let current = null, iv = null, wake = null, H = {};
   const lock = async on => { try { if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); else if (!on && wake){ wake.release(); wake = null; } } catch(e){} };
-  function openSheet(id){
-    const q = tasksFor(today()).find(x => x.id === id); current = q; H = {};
+  function openSheet(id, demo){
+    const q = demo || tasksFor(today()).find(x => x.id === id); current = q; H = {};
     const bg = $('#sbg'); bg.className = 'sbg' + (q.art ? ' art-' + q.art : ''); bg.style.backgroundImage = q.img ? `url('${q.img}')` : '';
     $('#sTitle').textContent = q.title; $('#sLead').textContent = q.sub;
     sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false'); sheet.scrollTop = 0;
     ({ timer:() => runPhases(q, q.phases, q.hint), guided:guided, choice:choice, run:runForm, pages:pages, done:doneOnly })[q.mode](q);
   }
-  function closeSheet(){ clearInterval(iv); iv = null; lock(false); sheet.classList.remove('open', 'locked'); sheet.setAttribute('aria-hidden','true'); current = null; }
+  function closeSheet(){ if (current && current.practice) history.replaceState(null, '', location.pathname); clearInterval(iv); iv = null; lock(false); sheet.classList.remove('open', 'locked'); sheet.setAttribute('aria-hidden','true'); current = null; }
   const finish = id => { closeSheet(); setTimeout(() => { complete(id); }, 250); };
 
   function runPhases(q, P, hint){
@@ -708,19 +708,22 @@
 
   /* ---- guided workout: one thing at a time ---- */
   function guided(q){
-    const t = today(); S.work ||= {}; S.work[t] ||= {};
-    const P = S.work[t][q.id] ||= { i:0, log:[] };
+    const t = today(), demo = !!q.practice;
+    if (!demo){ S.work ||= {}; S.work[t] ||= {}; }
+    const P = demo ? { i:0, log:[] } : (S.work[t][q.id] ||= { i:0, log:[] });
+    const keep = () => { if (!demo) save(); };
+    const end = () => demo ? (closeSheet(), setTimeout(() => flash('<div class="clock wide">Practice<br>done.</div><p>Nothing was saved.</p>', 2200), 250)) : finish(q.id);
     let pl = plan(q.kind, t), resting = false;
     sheet.classList.add('locked');
     const N = () => pl.steps.length;
     const show = () => {
       resting = false; clearInterval(iv); iv = null;
-      if (P.i >= N()) return finish(q.id);
+      if (P.i >= N()) return end();
       const s = pl.steps[P.i];
-      const canEase = s.prog && lvl(s.prog, t) > 0;
+      const canEase = !demo && s.prog && lvl(s.prog, t) > 0;
       $('#sTitle').textContent = ''; $('#sLead').textContent = '';
       $('#stage').innerHTML = `<div class="gx">
-        <div class="gtop"><span>${esc(s.head)}</span><span>${P.i+1} / ${N()}</span></div>
+        <div class="gtop"><span>${demo ? 'Practice · ' : ''}${esc(s.head)}</span><span>${P.i+1} / ${N()}</span></div>
         <div class="bar"><i style="width:${P.i / N() * 100}%"></i></div>
         <div class="gname wide">${esc(s.name)}</div>
         <div class="gsum">${esc(s.sum)}</div>
@@ -748,25 +751,25 @@
       clearInterval(iv); iv = setInterval(tickR, 200); tickR();
     };
     H.next = () => { audio();
-      const s = pl.steps[P.i];
-      if (s.input){ const v = num($('#gin').value); if (v == null){ $('#gin').focus(); return toast('Type the number first.'); }
+      const s = pl.steps[P.i]; if (!s) return;
+      if (s.input && !demo){ const v = num($('#gin').value); if (v == null){ $('#gin').focus(); return toast('Type the number first.'); }
         S.tests ||= []; let row = S.tests.find(r => r.date === t); if (!row) S.tests.push(row = { date:t }); row[s.input] = v; }
       let kg = s.kg;
-      if (s.askKg){ const v = num($('#gkg').value); if (v != null){ (S.kg ||= {})[s.id] = v; kg = v; } }
+      if (s.askKg && !demo){ const v = num($('#gkg').value); if (v != null){ (S.kg ||= {})[s.id] = v; kg = v; } }
       P.log.push({ id:s.id || s.input, kg, reps: s.input ? num($('#gin').value) : s.reps, warm: !!s.warm, at: Date.now() });
-      P.i++; save(); buzz(30); blip();
-      if (P.i >= N()) return finish(q.id);
+      P.i++; keep(); buzz(30); blip();
+      if (P.i >= N()) return end();
       s.rest ? rest(s.rest, pl.steps[P.i]) : show();
     };
     H.skiprest = () => show();
-    H.back = () => { if (!P.i) return; P.i--; P.log.pop(); save(); show(); };
+    H.back = () => { if (!P.i) return; P.i--; P.log.pop(); keep(); show(); };
     H.ease = () => { const s = pl.steps[P.i]; (S.adj ||= {})[s.prog] = ((S.adj || {})[s.prog] || 0) - 1; save(); pl = plan(q.kind, t); toast('Dropped back a week. It climbs again from here.'); show(); };
     show();
   }
   // hold to leave a locked session
   { const hb = $('#hold'); let ht = null;
     const stop = () => { clearTimeout(ht); ht = null; hb.classList.remove('holding'); };
-    hb.addEventListener('pointerdown', e => { e.preventDefault(); hb.classList.add('holding'); ht = setTimeout(() => { stop(); closeSheet(); toast('Saved. You’ll pick up right where you left off.'); }, 1200); });
+    hb.addEventListener('pointerdown', e => { e.preventDefault(); hb.classList.add('holding'); ht = setTimeout(() => { stop(); const d = current && current.practice; closeSheet(); toast(d ? 'Practice ended. Nothing saved.' : 'Saved. You’ll pick up right where you left off.'); }, 1200); });
     ['pointerup','pointerleave','pointercancel'].forEach(ev => hb.addEventListener(ev, stop)); }
 
   function pages(q){
@@ -1287,10 +1290,19 @@
   setInterval(tickDay, 60000);
 
   try { navigator.storage?.persist?.(); } catch(e){}
-  cloudPull();
   if (Object.keys(S.log).length > 2 && (!S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5))
     setTimeout(() => toast('Monthly offline backup? Takes 2 seconds.', 'Back up', () => $('#expBtn').click()), 1500);
   showPage(['Today','Water','Streak','Dash','Habits'].includes(S.page) ? S.page : 'Today');
+
+  // practice run: ?practice=A, B, cali or abs. Uses today's real numbers, saves nothing.
+  { const k = new URLSearchParams(location.search).get('practice');
+    const kind = k && { a:'A', b:'B', cali:'cali', abs:'abs' }[k.toLowerCase()];
+    if (kind){
+      const base = TASKS.find(x => x.id === ({ cali:'cali', abs:'abs' }[kind] || 'gym'));
+      const pl = plan(kind, today());
+      openSheet(null, { ...base, kind, practice:true, title: base.id === 'gym' ? 'Gym ' + kind : base.title, sub: pl.sub });
+    } }
+  cloudPull();   // after practice opens, so a cloud refresh never interrupts it
 }
 </script>
 </body>
