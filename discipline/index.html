@@ -32,6 +32,7 @@
   .progress i{display:block;height:100%;background:#fff;width:0;transition:width .5s ease}
   .note{margin:14px var(--pad) 0;font-size:13px;color:#bbb;border-left:2px solid #fff;padding:2px 0 2px 10px}
   .note[hidden]{display:none}
+  .note .plink{display:inline-block;margin-top:8px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
   nav.tabs{display:flex;gap:22px;padding:18px var(--pad) 20px}
   nav.tabs button{font-size:14px;font-weight:600;color:#666;padding:4px 0}
   nav.tabs button span{color:#444;margin-left:4px}
@@ -605,12 +606,12 @@
     const i = diff(START, t), g = gymFor(t);
     $('#day').innerHTML = i >= 0 ? `Day ${i+1}<small>/ ${GOAL_DAYS}</small>` : (t === TEST ? 'Test day' : 'Preview');
     $('#sub').textContent = parseD(t).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}) + ` · ${n.done} of ${list.length} done`;
-    let next = ''; if (!g){ for (let k = 1; k < 4; k++){ const nd = addD(t,k); if (gymFor(nd)){ next = `Gym ${gymFor(nd)} ${k===1?'tomorrow':parseD(nd).toLocaleDateString(undefined,{weekday:'long'})}`; break; } } }
+    let next = '', nextG = ''; if (!g){ for (let k = 1; k < 4; k++){ const nd = addD(t,k); if (gymFor(nd)){ nextG = gymFor(nd); next = `Gym ${nextG} ${k===1?'tomorrow':parseD(nd).toLocaleDateString(undefined,{weekday:'long'})}`; break; } } }
     $('#gymBadge').textContent = i < 0 ? (t === TEST ? 'Test' : `Starts ${short(START)}`) : g ? `Gym ${g} day` : 'Rest day';
     $('#gymBadge').classList.toggle('test', i < 0);
     const note = $('#testNote');
     if (i < 0){ note.hidden = false; note.textContent = t === TEST ? 'Test run. Everything works, nothing counts. Day 1 is tomorrow, Dec 10.' : `Preview of the routine. Test day is ${short(TEST)}, Day 1 is ${short(START)}. Nothing counts yet.`; }
-    else if (!g){ note.hidden = false; note.textContent = `Rest day: calisthenics only, no gym. Next: ${next}.`; }
+    else if (!g){ note.hidden = false; note.innerHTML = `Rest day: calisthenics only, no gym. Next: ${next}.<br><a href="#" class="plink" data-practice="${nextG}">Practice Gym ${nextG} now →</a>`; }
     else note.hidden = true;
     $('#prog').style.width = n.done / list.length * 100 + '%';
     $('#cTodo').textContent = n.todo; $('#cDone').textContent = n.done; $('#cSkip').textContent = n.skipped;
@@ -1294,14 +1295,17 @@
     setTimeout(() => toast('Monthly offline backup? Takes 2 seconds.', 'Back up', () => $('#expBtn').click()), 1500);
   showPage(['Today','Water','Streak','Dash','Habits'].includes(S.page) ? S.page : 'Today');
 
+  function practice(kind){
+    const base = TASKS.find(x => x.id === ({ cali:'cali', abs:'abs' }[kind] || 'gym'));
+    openSheet(null, { ...base, kind, practice:true, title: base.id === 'gym' ? 'Gym ' + kind : base.title, sub: plan(kind, today()).sub });
+  }
   // practice run: ?practice=A, B, cali or abs. Uses today's real numbers, saves nothing.
   { const k = new URLSearchParams(location.search).get('practice');
     const kind = k && { a:'A', b:'B', cali:'cali', abs:'abs' }[k.toLowerCase()];
     if (kind){
-      const base = TASKS.find(x => x.id === ({ cali:'cali', abs:'abs' }[kind] || 'gym'));
-      const pl = plan(kind, today());
-      openSheet(null, { ...base, kind, practice:true, title: base.id === 'gym' ? 'Gym ' + kind : base.title, sub: pl.sub });
+      practice(kind);
     } }
+  $('#testNote').addEventListener('click', e => { const a = e.target.closest('[data-practice]'); if (!a) return; e.preventDefault(); audio(); practice(a.dataset.practice); });
   cloudPull();   // after practice opens, so a cloud refresh never interrupts it
 }
 </script>
