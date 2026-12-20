@@ -18,13 +18,16 @@ Note: this repo is PUBLIC. Keep personal details and secrets out of commits.
 - Keep replies short and plain. The user is not technical.
 
 ## Day app (Locked In)
-- Tasks in order: run 5:15 (needs Garmin screenshot), calisthenics 5:45, gym 6:15, ab finisher 7:15, read 7:30, contrast 8:00, meditate 8:20, journal 8:55, deep work 9:15, bullet journal 10:45.
-- Program starts `START='2026-12-10'`.
-- Gym cycle: A, rest, B, rest.
-- Gym, abs and cali are guided step sessions with progressive overload (+1 rep a week, double progression for weights).
-- The sheet is locked during a session; "Hold to leave" exits.
+- Reset on 2026-12-21: `START='2026-12-21'`, and that day's header reads "Reset Day".
+- Tasks: run 5:15 (needs Garmin screenshot), gym 6:15, ab finisher 7:15, contrast 8:00. Calisthenics, reading, meditation, journal, deep work and bullet journal were removed.
+- Gym cycle: Push, Legs, Pull, rest (`gymFor`).
+  - Push: incline DB press, push-ups 5×3 (+1 rep a week, max 8, then a lower surface), then a kettlebell halos + side swings superset.
+  - Legs: abduction, adduction, leg curl, leg extension, calf raise, back extension.
+  - Pull: assisted pull-ups, close-grip pulldown, iso row, iso high row, preacher curl, push-ups.
+  - Machine lifts are 3×8 with the last set to failure. The app asks for the weight and nudges one notch up each week.
+- Ab finisher is unchanged (`ABS`).
+- The dashboard was removed from the nav and replaced by a Notes page (`pageNotes`), which holds the Reset Day plan, rules and benefits. The `pageDash` markup is still in the file but hidden.
 - Habits page "Don't." (✕ button): Lust (id `porn`), Doom scroll, Vape, Alcohol, Saying more than necessary. Data is in `S.hab`.
-- Dashboard: charts plus backup export.
 - State lives in localStorage `lockedin.v2`; screenshots are in IndexedDB `lockedin`/`shots`.
 
 ## Shadow (night app)

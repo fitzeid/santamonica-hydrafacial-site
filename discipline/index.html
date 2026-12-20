@@ -187,6 +187,15 @@
   .legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px var(--pad) 0;font-size:12px;color:#777}
   .legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:#111}
 
+  /* Notes */
+  .notes{padding:6px var(--pad) calc(env(safe-area-inset-bottom) + 120px)}
+  .notes h3{margin:30px 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff3b2f}
+  .notes h3:first-child{margin-top:8px}
+  .notes ul{margin:0;padding:0;list-style:none}
+  .notes li{position:relative;padding:9px 0 9px 18px;font-size:16px;line-height:1.45;color:#bbb}
+  .notes li::before{content:"";position:absolute;left:0;top:18px;width:6px;height:6px;background:#fff}
+  .notes li b{color:#fff}
+
   /* Dashboard */
   .card2{padding:26px var(--pad) 0}
   .card2 h4{margin:0;font-size:17px;font-weight:700}
@@ -369,6 +378,33 @@
   <footer></footer>
 </section>
 
+<!-- ============ NOTES ============ -->
+<section class="page" id="pageNotes" hidden>
+  <header><div><div class="day wide">Reset Day.</div><div class="sub">Monday, December 21</div></div></header>
+  <div class="notes">
+    <h3>The day</h3>
+    <ul><li>Wake up.</li><li>Make bed.</li><li>Get dressed for running.</li><li>Run 5K.</li><li>Gym: push workout.</li><li>Go to SVN.</li><li>Contrast therapy.</li><li>Then do nothing.</li></ul>
+    <h3>The rules</h3>
+    <ul><li>Lie down in the spa area. Stare at the ceiling.</li><li>Bored? Only read or write. Nothing else.</li><li>No phone. No PC.</li><li>Rot in the sun.</li><li>Then the beach apartment. Same rules.</li><li>No phone, no nothing. Stare at the ceiling.</li><li>Hard reset.</li></ul>
+    <h3>What you’ll feel tomorrow</h3>
+    <ul>
+      <li><b>A quieter head.</b> No feeds, no notifications. The constant low-level buzz switches off and your stress comes down.</li>
+      <li><b>Normal things feel good again.</b> After a day with almost nothing stimulating, a walk, a page or a meal feels rewarding, and the pull to scroll is weaker.</li>
+      <li><b>Sharper focus.</b> Boredom isn’t wasted. When your mind wanders it sorts and files things, which is where clarity and ideas come from.</li>
+      <li><b>Deep sleep tonight.</b> Run, lifting, heat and cold, sun all day, no screens: the strongest sleep stack there is. Expect to get sleepy early and wake up easier.</li>
+      <li><b>A recovered body.</b> Lying still in the heat after a hard session brings your heart rate down and gives your muscles time to repair.</li>
+    </ul>
+    <h3>Why the sun resets your clock</h3>
+    <ul>
+      <li><b>Light sets your body clock,</b> more than anything else. Outside is 10,000 to 100,000 lux. Inside is 100 to 500. Your brain reads that difference as “this is daytime”.</li>
+      <li><b>Daylight pulls your sleep hormone earlier.</b> Melatonin starts sooner in the evening, so you get tired earlier and wake up more easily.</li>
+      <li><b>It works fast.</b> In studies, people who camped with only natural light moved their body clock about 1 to 2 hours earlier, and one weekend was enough to see it. One day won’t fix everything, but you’ll feel it tomorrow night.</li>
+      <li><b>Dark at night matters just as much.</b> No screens means nothing tells your brain it’s still day.</li>
+      <li><b>Do it right:</b> outside within an hour of waking, as much sun as you can, never look straight at it, sunscreen on, drink water.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- ============ HABIT BREAKERS ============ -->
 <section class="page" id="pageHabits" hidden>
   <header><div><div class="day wide">Don’t.</div><div class="sub" id="hSub"></div></div></header>
@@ -383,7 +419,7 @@
   <button data-page="Streak" aria-label="Streak"><svg viewBox="0 0 24 24"><defs><clipPath id="navclip"><rect id="navRect" x="0" y="24" width="24" height="24"/></clipPath></defs>
     <path fill="currentColor" clip-path="url(#navclip)" d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/>
     <path fill="none" stroke="currentColor" stroke-width="2" d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/></svg></button>
-  <button data-page="Dash" aria-label="Runner dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></button>
+  <button data-page="Notes" aria-label="Notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3.5h14v17H5zM8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg></button>
   <button data-page="Habits" aria-label="Habit breakers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 </div>
 
@@ -406,7 +442,7 @@
 <script>
 {
   /* ================= dates ================= */
-  const START = '2026-12-10', TEST = '2026-12-09', GOAL_DAYS = 365;
+  const START = '2026-12-21', RESET = '2026-12-21', TEST = null, GOAL_DAYS = 365;
   const ymd = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const parseD = s => new Date(s + 'T12:00');
   const diff = (a,b) => Math.round((parseD(b) - parseD(a))/864e5);
@@ -414,56 +450,48 @@
   const today = () => ymd();
   const short = s => parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   const isReal = d => diff(START, d) >= 0;
-  const gymFor = d => { const i = diff(START, d); if (i < 0) return 'A'; return ['A',null,'B',null][i % 4]; };
+  const gymFor = d => { const i = diff(START, d); if (i < 0) return 'push'; return ['push','legs','pull',null][i % 4]; };
+  const GN = { push:'Push', legs:'Legs', pull:'Pull' };
 
   /* ================= tasks ================= */
   const TASKS = [
     { id:'run', time:'5:15', title:'5K Run', sub:'Every day. Screenshot to tick it off.', img:'img/run.webp', pos:'50% 60%', mode:'run' },
-    { id:'cali', time:'5:45', title:'Calisthenics', sub:'10 push-ups · 10 chin-ups · 10 pistol squats', img:'img/workout-poster.webp', video:'img/workout.mp4', mode:'guided', kind:'cali' },
-    { id:'gym', time:'6:15', title:'Gym', sub:'Full body', img:'img/gymA.webp', pos:'50% 20%', mode:'guided' },
+    { id:'gym', time:'6:15', title:'Gym', sub:'', img:'img/gymA.webp', pos:'50% 20%', mode:'guided' },
     { id:'abs', time:'7:15', title:'Ab Finisher', sub:'', img:'img/cali.webp', pos:'50% 35%', mode:'guided', kind:'abs' },
-    { id:'read', time:'7:30', title:'Read: Stoic', sub:'The whole book · 27 pages', img:'img/read.webp', pos:'50% 48%', mode:'pages', target:27,
-      hint:'All 27 pages. Phone away.' },
     { id:'contrast', time:'8:00', title:'Contrast Therapy', sub:'Ice cold shower 30 s / steam room 5 min', img:'img/contrast.webp', mode:'choice',
       hint:'Breathe out slowly. The cold only wins if you let it.' },
-    { id:'meditate', time:'8:20', title:'Meditate', sub:'30 minutes', img:'img/meditate.webp', pos:'50% 50%', mode:'timer',
-      phases:[{label:'Meditate', s:1800}], hint:'Sit. Breathe. When the mind drifts, come back. That’s the rep.' },
-    { id:'journal', time:'8:55', title:'Morning Journal', sub:'Write it out', img:'img/journal.webp', pos:'50% 50%', mode:'done',
-      hint:'What’s on your mind, what you’re grateful for, what today needs from you.' },
-    { id:'deep', time:'9:15', title:'Deep Work', sub:'Gen AI / LLM specialist · 90 min', img:'img/work.webp', pos:'50% 50%', light:1, mode:'timer',
-      phases:[{label:'Focus 1',s:1500},{label:'Silence',s:300},{label:'Focus 2',s:1500},{label:'Silence',s:300},{label:'Focus 3',s:1500},{label:'Silence',s:300}],
-      hint:'Three 25-minute blocks, 5 minutes of silence after each. Phone face down. One topic. No tabs.' },
-    { id:'bujo', time:'10:45', title:'Bullet Journal', sub:'Log the day. Plan what’s next.', img:'img/bujo.webp', pos:'50% 52%', light:1, mode:'done',
-      hint:'Pen, notebook. Tick off what got done, migrate what didn’t, set tomorrow’s list.' },
   ];
   const taskList = d => TASKS.filter(t => (t.id !== 'gym' && t.id !== 'abs') || gymFor(d));
   const tasksFor = d => taskList(d).map(t => {
-    if (t.id === 'gym'){ const g = gymFor(d); return { ...t, kind:g, title:'Gym ' + g, sub: plan(g, d).sub }; }
+    if (t.id === 'gym'){ const g = gymFor(d); return { ...t, kind:g, title:'Gym: ' + GN[g], sub: plan(g, d).sub }; }
     return t.mode === 'guided' ? { ...t, sub: plan(t.kind, d).sub } : t; });
   /* ================= training program + progressive overload =================
      Every exercise has a level = weeks since Dec 10 (+ any "drop back" you pressed).
      Level goes up by 1 each week, which adds 1 rep. With a rep range, once you pass the
      top of the range the weight goes up one step and reps go back to the bottom. */
   const PROGRAM = {
-    A: { title:'Heavy legs + machine upper', ex:[
-      { id:'fsqA', name:'Front squat', sets:4, r0:3, rT:5, w0:40, inc:2.5, rest:150, warm:'squat', cue:'Elbows high, chest up, sit straight down between your heels.' },
-      { super:true, sets:3, rest:90, cue:'Go straight from one to the other. Rest after the pair.', parts:[
-        { id:'pistolA', name:'Pistol squats', r0:3, cap:10, per:' per leg', bw:true, cue:'Hold something for balance if you need to. Control the way down.' },
-        { id:'tbarA', name:'T-bar row', r0:20, rT:25, w0:0, inc:5, cue:'Flat back, pull to your belly button, squeeze 1 second.' } ] },
-      { id:'dbi', name:'DB incline press', sets:3, r0:8, rT:12, w0:10, inc:2, each:true, rest:90, cue:'Bench on the 2nd or 3rd notch. Lower to your upper chest.' },
-      { id:'lat', name:'Lat pulldown', sets:3, r0:8, rT:12, w0:40, inc:2.5, rest:90, cue:'Pull the bar to your collarbone. No swinging.' },
-      { id:'crow', name:'Seated cable row', sets:3, r0:10, rT:14, w0:22.5, inc:2.5, rest:90, cue:'Sit tall, pull to your stomach, shoulders down and back.' },
+    push: { title:'Chest + triceps', ex:[
+      { id:'dbi', name:'Incline DB press', sets:3, r0:8, rT:8, w0:null, each:true, fail:true, notch:'go one dumbbell up if every set hit 8 last week', rest:120, cue:'Bench on the 2nd or 3rd notch. Lower to your upper chest, press up and slightly in.' },
+      { id:'pushp', name:'Push-ups', sets:5, r0:3, cap:8, bw:true, rest:60, cue:'Hands on a bench or bar, high enough that every rep is clean. Body in one straight line, chest all the way down. When 5 × 8 feels easy, go one level lower: bench → step → floor.' },
+      { super:true, sets:3, rest:60, cue:'Go straight from one to the other. Rest after the pair.', parts:[
+        { id:'halo', name:'Kettlebell halos', r0:8, cap:12, per:' each way', bw:true, cue:'Kettlebell upside down by the horns. Circle it tight around your head. Ribs down, abs braced, hips still.' },
+        { id:'sswing', name:'Kettlebell side swings', r0:10, cap:15, per:' per side', bw:true, cue:'Swing it from outside one hip across to the other. The power comes from your hips and abs, not your arms. Start light: 6–8 kg.' } ] },
     ]},
-    B: { title:'Volume legs + bodyweight upper', ex:[
-      { test:true },
-      { id:'fsqB', name:'Front squat', sets:3, r0:12, rT:15, w0:25, inc:2.5, rest:120, warm:'light', cue:'Lighter, more reps. Smooth and steady, same depth every rep.' },
-      { super:true, sets:2, rest:90, cue:'Take 5+ seconds to lower on every single rep.', parts:[
-        { id:'negpu', name:'Negative push-ups', r0:8, cap:12, bw:true, cue:'Lower for 5 seconds. Knees down to push back up is fine.' },
-        { id:'negch', name:'Negative chin-ups', r0:8, cap:12, bw:true, cue:'Jump or step to the top, then lower for 5 seconds.' } ] },
-      { id:'tbarB', name:'T-bar row', sets:3, r0:8, rT:12, w0:null, notch:'add 5 kg', rest:90, cue:'Pick a weight you can do 8 clean reps with.' },
-      { id:'atg', name:'ATG standing shoulder press', sets:3, r0:8, rT:12, w0:6, inc:2, each:true, rest:75, cue:'Stand tall, ribs down, press straight up.' },
-      { id:'apu', name:'Assisted pull-up machine', sets:3, r0:8, rT:12, w0:null, notch:'drop the assistance one notch', assist:true, rest:90, cue:'Full hang at the bottom, chin over the bar at the top.' },
-      { id:'face', name:'Face pulls', sets:2, r0:15, rT:20, w0:null, notch:'go one notch heavier', rest:60, cue:'Rope to your forehead, elbows high, squeeze your upper back.' },
+    legs: { title:'Lower body', ex:[
+      { id:'abd', name:'Hip abduction', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:90, cue:'Sit tall, push your knees out, pause 1 second at the widest point.' },
+      { id:'add', name:'Hip adduction', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:90, cue:'Squeeze your knees together slowly. Control the way back out.' },
+      { id:'lcurl', name:'Seated leg curl', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:90, cue:'Curl all the way down, slow on the way back up.' },
+      { id:'lext', name:'Leg extension', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:90, cue:'Straighten fully, squeeze your quads 1 second at the top.' },
+      { id:'calf', name:'Standing calf raise', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:60, cue:'All the way up on your toes, slow stretch at the bottom.' },
+      { id:'bext', name:'Back extension', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'hold a heavier plate if every set hit 8 last week', rest:90, cue:'Hinge at the hips, squeeze your glutes to come up. Body weight first, hold a plate when 8 is easy.' },
+    ]},
+    pull: { title:'Back + biceps', ex:[
+      { id:'apu', name:'Pull-ups', sets:3, r0:8, rT:8, w0:null, fail:true, assist:true, notch:'drop the assistance one notch if every set hit 8 last week', rest:120, cue:'Use the assisted machine or a band as much as you need. Full hang at the bottom, chin over the bar.' },
+      { id:'latc', name:'Close-grip lat pulldown', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:90, cue:'Pull the handle to your upper chest. Elbows down and back, no swinging.' },
+      { id:'isorow', name:'Iso-lateral row', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:90, cue:'Chest on the pad. Pull your elbows back, squeeze your shoulder blades.' },
+      { id:'hirow', name:'Iso-lateral high row', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:90, cue:'Pull down and back toward your ribs. Chest up.' },
+      { id:'preach', name:'Preacher curl', sets:3, r0:8, rT:8, w0:null, fail:true, notch:'go one notch heavier if every set hit 8 last week', rest:75, cue:'Arms flat on the pad. Slow on the way down, no swinging.' },
+      { id:'pushp', name:'Push-ups', sets:5, r0:3, cap:8, bw:true, rest:60, cue:'Hands on a bench or bar, high enough that every rep is clean. Body in one straight line. When 5 × 8 feels easy, go one level lower: bench → step → floor.' },
     ]},
   };
   const ABS = [
@@ -471,11 +499,6 @@
     { id:'bike', name:'Bicycle crunches', r0:20, cap:30, cue:'Count each side. Slow, elbow toward the opposite knee.' },
     { id:'rtw', name:'Russian twists', r0:20, cap:30, cue:'Count each side. Chest up, turn from your ribs.' },
     { id:'mtn', name:'Mountain climbers', r0:30, cap:30, cue:'Count each leg. Hips level, steady rhythm.' },
-  ];
-  const CALI = [
-    { id:'cpu', name:'Push-ups', r0:10, cap:30, cue:'Body in one line. Chest to the floor every rep.' },
-    { id:'cch', name:'Chin-ups', r0:10, cap:30, cue:'Full hang to chin over the bar. Break it into mini-sets if you need to.' },
-    { id:'cps', name:'Pistol squats', r0:10, cap:30, cue:'Alternate legs. Hold a post for balance if you need it.' },
   ];
   const weekOf = d => Math.max(0, Math.floor(diff(START, d) / 7));
   const lvl = (id, d) => Math.max(0, weekOf(d) + ((S.adj || {})[id] || 0));
@@ -489,51 +512,40 @@
   }
   const kgTxt = (p, kg) => kg == null ? (p.assist ? 'your assist weight' : 'your weight') : kg === 0 ? 'empty bar' : `${kg} kg${p.each ? ' each' : ''}`;
   const absRest = d => Math.max(20, 60 - 5 * Math.floor(lvl('absrest', d) / 2));
-  const bIndex = d => Math.floor(Math.max(0, diff(START, d)) / 4);
-  const testDay = d => gymFor(d) === 'B' && bIndex(d) % 2 === 0;
 
   function plan(kind, d){
     const steps = [];
-    if (kind === 'cali'){
-      CALI.forEach((p, i) => { const x = dose(p, d);
-        steps.push({ head:`Calisthenics · ${i+1} of 3`, name:p.name, sum:`${x.reps} reps · grease the groove`, label:'One set', what:`${x.reps} reps`, cue:p.cue, rest:60, id:p.id, reps:x.reps, prog:p.id }); });
-      const r = CALI.map(p => dose(p, d).reps);
-      return { steps:fin(steps), sub:`${r[0]} push-ups · ${r[1]} chin-ups · ${r[2]} pistol squats` };
-    }
     if (kind === 'abs'){
       const R = absRest(d), reps = ABS.map(p => dose(p, d));
       for (let r = 1; r <= 3; r++) ABS.forEach((p, i) => steps.push({ head:`Ab finisher · round ${r} of 3`, name:p.name, sum:ABS.map((q,j) => `${reps[j].reps} ${q.name.split(' ').pop().toLowerCase()}`).join(' · '),
         label:`Round ${r} of 3 · move ${i+1} of 4`, what:`${reps[i].reps} reps`, cue:p.cue + ' Slow and controlled. Master the move before you speed up.', rest: i === 3 ? R : 0, id:p.id, reps:reps[i].reps, prog:p.id }));
       return { steps:fin(steps), sub:`3 rounds · ${reps.map(x => x.reps).join('/')} reps · ${R} s rest` };
     }
-    const P = PROGRAM[kind], list = P.ex.filter(e => !e.test || testDay(d)), n = list.length;
+    const P = PROGRAM[kind], list = P.ex, n = list.length;
     list.forEach((e, k) => {
       const head = `Exercise ${k+1} of ${n}`;
-      if (e.test){
-        steps.push({ head:`${head} · Test`, name:'Max strict push-ups', sum:'One all-out set. Logged on every 2nd Gym B.', label:'Do as many as you can, then type the number', what:'Max reps', input:'push', cue:'Full range, body in one line. Stop when your form breaks.', rest:120 });
-        steps.push({ head:`${head} · Test`, name:'Max strict chin-ups', sum:'One all-out set. Logged on every 2nd Gym B.', label:'Do as many as you can, then type the number', what:'Max reps', input:'chin', cue:'Dead hang to chin over the bar. No kipping.', rest:120 });
-        return;
-      }
       if (e.super){
         const [a, b] = e.parts, xa = dose(a, d), xb = dose(b, d);
         const sum = `Superset · ${e.sets} rounds: ${xa.reps}${a.per || ''} ${a.name.toLowerCase()} + ${xb.reps} ${b.name.toLowerCase()}${xb.kg ? ' @ ' + kgTxt(b, xb.kg) : ''}`;
         for (let r = 1; r <= e.sets; r++){
           steps.push({ head:`${head} · Superset A`, name:a.name, sum, label:`Round ${r} of ${e.sets}`, what:`${xa.reps} reps${a.per || ''}`, cue:a.cue, rest:0, id:a.id, reps:xa.reps, prog:a.id });
-          steps.push({ head:`${head} · Superset B`, name:b.name, sum, label:`Round ${r} of ${e.sets}`, what:`${b.w0 === 0 && !xb.kg ? '' : kgTxt(b, xb.kg) + ' × '}${xb.reps} reps`, cue:b.cue + ' ' + e.cue, rest:e.rest, id:b.id, kg:xb.kg, reps:xb.reps, prog:b.id });
+          steps.push({ head:`${head} · Superset B`, name:b.name, sum, label:`Round ${r} of ${e.sets}`, what:`${b.bw || (b.w0 === 0 && !xb.kg) ? '' : kgTxt(b, xb.kg) + ' × '}${xb.reps} reps${b.per || ''}`, cue:b.cue + ' ' + e.cue, rest:e.rest, id:b.id, kg:xb.kg, reps:xb.reps, prog:b.id });
         }
         return;
       }
       const x = dose(e, d);
-      const sum = `${e.sets} × ${x.reps} @ ${kgTxt(e, x.kg)}`;
-      const notch = x.notch ? `New block: ${e.notch}, then back to ${e.r0} reps. ` : '';
+      if (e.bw){ const sum = `${e.sets} × ${x.reps}`;
+        for (let s = 1; s <= e.sets; s++) steps.push({ head, name:e.name, sum, label:`Set ${s} of ${e.sets}`, what:`${x.reps} reps`, cue:e.cue, rest:e.rest, id:e.id, reps:x.reps, prog:e.id });
+        return; }
+      const sum = `${e.sets} × ${x.reps}${e.fail ? ', last set to failure' : ''}`;
+      const notch = x.notch && e.notch ? `This week: ${e.notch}. ` : '';
       if (e.warm){
         const W = x.kg, ws = e.warm === 'squat' ? [[20,5],[r25(W*.6),3],[r25(W*.75),3],[r25(W*.88),2]].filter((s,i) => i === 0 || (s[0] > 20 && s[0] < W)) : [[20,8]];
         ws.forEach((s, i) => steps.push({ head:`${head} · Warm-up`, name:e.name, sum, label:`Warm-up ${i+1} of ${ws.length}`, what:`${s[0] === 20 ? 'Empty bar' : s[0] + ' kg'} × ${s[1]}`, cue:'Warm-up. Easy and smooth, same depth as your work sets.', rest: i === ws.length - 1 ? 90 : 45, id:e.id, kg:s[0], reps:s[1], warm:true }));
       }
-      for (let s = 1; s <= e.sets; s++) steps.push({ head, name:e.name, sum, label:`Set ${s} of ${e.sets}`, what:`${kgTxt(e, x.kg)} × ${x.reps}`, cue:notch + e.cue, rest:e.rest, id:e.id, kg:x.kg, reps:x.reps, prog:e.id, askKg: e.w0 == null && s === 1 });
+      for (let s = 1; s <= e.sets; s++) steps.push({ head, name:e.name, sum, label:`Set ${s} of ${e.sets}${e.fail && s === e.sets ? ' · to failure' : ''}`, what: e.fail && s === e.sets ? `${x.reps}+ reps, keep going till you can’t` : `${kgTxt(e, x.kg)} × ${x.reps}`, cue:notch + e.cue, rest:e.rest, id:e.id, kg:x.kg, reps:x.reps, prog:e.id, askKg: e.w0 == null && s === 1 });
     });
-    const first = list.find(e => !e.test); const fx = first.super ? null : dose(first, d);
-    return { steps:fin(steps), sub:`${n} exercises · ${testDay(d) ? 'test day · ' : ''}${fx ? `${first.name.toLowerCase()} ${fx.kg} kg ${first.sets}×${fx.reps}` : P.title}` };
+    return { steps:fin(steps), sub:`${P.title} · ${n} exercises · 3×8` };
   }
   function fin(steps){ if (steps.length) steps[steps.length-1].rest = 0; return steps; }
 
@@ -593,8 +605,10 @@
   const flame = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 3.2-1.2 5.3-3.1 7.4C7.1 10.9 5 13.2 5 16.5a7 7 0 0 0 14 0c0-2.6-1.2-4.8-2.6-6.4-.2 1.7-1 3-2.3 3.6.4-4.6-.8-9.1-2.1-12.2z"/></svg>';
   const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>';
-  const qStreak = id => { let d = today(); if (st(id, d) !== 'done') d = addD(d, id === 'gym' || id === 'abs' ? -2 : -1); let n = 0;
-    while (isReal(d) && (taskList(d).some(t => t.id === id)) && st(id, d) === 'done'){ n++; d = addD(d, id === 'gym' || id === 'abs' ? -2 : -1); } return n; };
+  const has = (id, d) => taskList(d).some(t => t.id === id);
+  const prevOn = (id, d) => { do d = addD(d, -1); while (isReal(d) && !has(id, d)); return d; };
+  const qStreak = id => { let d = today(); if (!has(id, d) || st(id, d) !== 'done') d = prevOn(id, d); let n = 0;
+    while (isReal(d) && st(id, d) === 'done'){ n++; d = prevOn(id, d); } return n; };
   const runOn = d => S.runs.filter(r => r.date === d).sort((a,b) => (b.src === 'manual') - (a.src === 'manual'))[0];
 
   /* ================= TODAY ================= */
@@ -603,14 +617,14 @@
     const t = today(), list = tasksFor(t), n = {todo:0,done:0,skipped:0};
     list.forEach(q => n[st(q.id)]++);
     const i = diff(START, t), g = gymFor(t);
-    $('#day').innerHTML = i >= 0 ? `Day ${i+1}<small>/ ${GOAL_DAYS}</small>` : (t === TEST ? 'Test day' : 'Preview');
+    $('#day').innerHTML = t === RESET ? `Reset Day<small>Day 1</small>` : i >= 0 ? `Day ${i+1}<small>/ ${GOAL_DAYS}</small>` : 'Preview';
     $('#sub').textContent = parseD(t).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}) + ` · ${n.done} of ${list.length} done`;
-    let next = ''; if (!g){ for (let k = 1; k < 4; k++){ const nd = addD(t,k); if (gymFor(nd)){ next = `Gym ${gymFor(nd)} ${k===1?'tomorrow':parseD(nd).toLocaleDateString(undefined,{weekday:'long'})}`; break; } } }
-    $('#gymBadge').textContent = i < 0 ? (t === TEST ? 'Test' : `Starts ${short(START)}`) : g ? `Gym ${g} day` : 'Rest day';
+    let next = ''; if (!g){ for (let k = 1; k < 4; k++){ const nd = addD(t,k); if (gymFor(nd)){ next = `${GN[gymFor(nd)]} day ${k===1?'tomorrow':parseD(nd).toLocaleDateString(undefined,{weekday:'long'})}`; break; } } }
+    $('#gymBadge').textContent = i < 0 ? `Starts ${short(START)}` : g ? `${GN[g]} day` : 'Rest day';
     $('#gymBadge').classList.toggle('test', i < 0);
     const note = $('#testNote');
-    if (i < 0){ note.hidden = false; note.textContent = t === TEST ? 'Test run. Everything works, nothing counts. Day 1 is tomorrow, Dec 10.' : `Preview of the routine. Test day is ${short(TEST)}, Day 1 is ${short(START)}. Nothing counts yet.`; }
-    else if (!g){ note.hidden = false; note.textContent = `Rest day: calisthenics only, no gym. Next: ${next}.`; }
+    if (i < 0){ note.hidden = false; note.textContent = `Preview. Day 1 is ${short(START)}: Reset Day. Nothing counts yet.`; }
+    else if (!g){ note.hidden = false; note.textContent = `Rest day: no gym. Next: ${next}.`; }
     else note.hidden = true;
     $('#prog').style.width = n.done / list.length * 100 + '%';
     $('#cTodo').textContent = n.todo; $('#cDone').textContent = n.done; $('#cSkip').textContent = n.skipped;
@@ -812,7 +826,7 @@
         <label>Sleep score<input id="fSS" type="number" inputmode="numeric" placeholder="80" value="${sl.score ?? ''}"></label>
       </div>
       <div class="warn" id="fWarn"></div>
-      <div class="hint">Time, heart rate, cadence and sleep are optional, but they feed your Runner dashboard. Copy them off the same Garmin screen.</div>`;
+      <div class="hint">Time, heart rate, cadence and sleep are optional, so your runs keep a record. Copy them off the same Garmin screen.</div>`;
     $('#actions').innerHTML = `<button class="btn line" data-a="skip">Skip</button><button class="btn main" data-a="log" id="logBtn" disabled>Log run</button>`;
     const showShot = src => { $('#shotView').innerHTML = `<img src="${src}" alt="Run screenshot">`; $('#shotBox').classList.add('has'); };
     const check = () => { const d = num($('#fD').value); const okD = d == null || d >= 4.95; const okT = !$('#fT').value || parseT($('#fT').value);
@@ -1253,7 +1267,7 @@
     try { const page = S.page; S = JSON.parse(e.newValue); S.page = page; S.log ||= {}; S.runs ||= []; S.sleep ||= {}; S.water ||= { goal:2000, days:{} }; S.water.days ||= {}; renderPage(); } catch(err){} });
 
   /* ================= pages + events ================= */
-  function renderPage(){ ({ Today:render, Water:renderWater, Streak:renderStreak, Dash:renderDash, Habits:renderHabits })[S.page || 'Today'](); paintNavFlame(); }
+  function renderPage(){ ({ Today:render, Water:renderWater, Streak:renderStreak, Dash:renderDash, Notes:() => {}, Habits:renderHabits })[S.page || 'Today'](); paintNavFlame(); }
   function showPage(name){
     document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page' + name);
     document.querySelectorAll('#fab button').forEach(b => b.classList.toggle('on', b.dataset.page === name));
@@ -1288,9 +1302,9 @@
 
   try { navigator.storage?.persist?.(); } catch(e){}
   cloudPull();
-  if (Object.keys(S.log).length > 2 && (!S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5))
+  if (false && Object.keys(S.log).length > 2 && (!S.lastBackup || Date.now() - S.lastBackup > 30 * 864e5))
     setTimeout(() => toast('Monthly offline backup? Takes 2 seconds.', 'Back up', () => $('#expBtn').click()), 1500);
-  showPage(['Today','Water','Streak','Dash','Habits'].includes(S.page) ? S.page : 'Today');
+  showPage(S.page === 'Dash' ? 'Notes' : ['Today','Water','Streak','Notes','Habits'].includes(S.page) ? S.page : 'Today');
 }
 </script>
 </body>
