@@ -624,8 +624,8 @@
     $('#gymBadge').textContent = i < 0 ? `Starts ${short(START)}` : g ? `${GN[g]} day` : 'Rest day';
     $('#gymBadge').classList.toggle('test', i < 0);
     const note = $('#testNote');
-    if (i < 0){ note.hidden = false; note.innerHTML = `Preview. Day 1 is ${short(START)}: Reset Day. Nothing counts yet.<br><a href="#" class="plink" data-practice="push">Practice Push now →</a>`; }
-    else if (!g){ note.hidden = false; note.innerHTML = `Rest day: no gym. Next: ${next}.<br><a href="#" class="plink" data-practice="${nextG}">Practice ${GN[nextG]} now →</a>`; }
+    if (i < 0){ note.hidden = false; note.textContent = `Day 1 is ${short(START)}: Reset Day.`; }
+    else if (!g){ note.hidden = false; note.textContent = `Rest day: no gym. Next: ${next}.`; }
     else note.hidden = true;
     $('#prog').style.width = n.done / list.length * 100 + '%';
     $('#cTodo').textContent = n.todo; $('#cDone').textContent = n.done; $('#cSkip').textContent = n.skipped;
@@ -1309,18 +1309,7 @@
     setTimeout(() => toast('Monthly offline backup? Takes 2 seconds.', 'Back up', () => $('#expBtn').click()), 1500);
   showPage(S.page === 'Dash' ? 'Notes' : ['Today','Water','Streak','Notes','Habits'].includes(S.page) ? S.page : 'Today');
 
-  function practice(kind){
-    const base = TASKS.find(x => x.id === (kind === 'abs' ? 'abs' : 'gym'));
-    openSheet(null, { ...base, kind, practice:true, title: base.id === 'gym' ? 'Gym: ' + GN[kind] : base.title, sub: plan(kind, today()).sub });
-  }
-  // practice run: ?practice=push, legs, pull or abs. Uses today's real numbers, saves nothing.
-  { const k = new URLSearchParams(location.search).get('practice');
-    const kind = k && { push:'push', legs:'legs', pull:'pull', abs:'abs' }[k.toLowerCase()];
-    if (kind){
-      practice(kind);
-    } }
-  $('#testNote').addEventListener('click', e => { const a = e.target.closest('[data-practice]'); if (!a) return; e.preventDefault(); audio(); practice(a.dataset.practice); });
-  cloudPull();   // after practice opens, so a cloud refresh never interrupts it
+  cloudPull();
 }
 </script>
 </body>
